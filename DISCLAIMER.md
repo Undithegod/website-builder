@@ -1,13 +1,13 @@
 # Disclaimer & Risk Notice
 
-**Read this before using Krypt Trader with real money.**
+**Read this before using Future Trader with real money.**
 
-Krypt Trader is free, open-source, experimental software for placing trades on
+Future Trader is free, open-source, experimental software for placing trades on
 [Kalshi](https://kalshi.com). By downloading, building, or running it, you
 acknowledge and accept everything below.
 
 ## Not financial advice
-Krypt Trader, its strategies, signals, scores, and any documentation are for
+Future Trader, its strategies, signals, scores, and any documentation are for
 informational and educational purposes only. Nothing here is financial,
 investment, legal, or tax advice. The authors are **not** registered investment
 advisors, commodity trading advisors, broker-dealers, or fiduciaries of any
@@ -50,7 +50,7 @@ You are solely responsible for:
 - Every order the software places on your behalf.
 
 ## Use demo + dry-run first
-Krypt Trader ships defaulted to Kalshi's **demo** environment with **dry-run**
+Future Trader ships defaulted to Kalshi's **demo** environment with **dry-run**
 enabled. Keep it that way until you fully understand the software and the risks.
 Going live requires deliberately disabling both safeguards.
 

@@ -477,7 +477,7 @@ export function SettingsPage() {
           <div className="grid gap-2 md:grid-cols-2">
             <Switch
               label="Start with Windows"
-              description="Launch Krypt Trader at login (silent if Start Minimized is on)."
+              description="Launch Future Trader at login (silent if Start Minimized is on)."
               checked={!!state?.startWithWindows}
               onChange={(v) => window.krypt.state.setStartWithWindows(v).then(refresh.state)}
             />

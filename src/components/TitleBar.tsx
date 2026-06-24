@@ -31,7 +31,7 @@ export function TitleBar() {
         <div className="flex items-center gap-2">
           <div className="h-5 w-5 rounded-md bg-krypt-glow" />
           <span className="font-pixel text-[10px] uppercase tracking-[0.2em] text-white/90">
-            Krypt Trader
+            Future Trader
           </span>
         </div>
         <div className="hidden items-center gap-2 text-[11px] text-krypt-muted lg:flex">

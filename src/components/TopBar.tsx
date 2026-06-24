@@ -64,10 +64,10 @@ export function TopBar() {
           <ShareButton
             size="xs"
             text={
-              `Krypt Trader: ${fmtUsd(account?.totalUsd ?? 0)} balance · `
+              `Future Trader: ${fmtUsd(account?.totalUsd ?? 0)} balance · `
               + `${fmtUsd(account?.sessionPnlUsd ?? 0, { sign: true })} this session · `
               + `${fmtPct(account?.sessionRoiPct ?? account?.roiPct ?? 0)} ROI. `
-              + `Free Kalshi auto-trader by @YuhgoSlavia · krypt.cc/tools/trader`
+              + `Free Kalshi auto-trader · Future Trader`
             }
           />
         </div>

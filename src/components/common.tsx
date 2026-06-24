@@ -1,7 +1,7 @@
 import { ReactNode } from 'react';
 import { Share2 } from 'lucide-react';
 import { cls } from '../utils/format';
-import { shareToX, X_PROFILE } from '../utils/share';
+import { shareToX } from '../utils/share';
 
 export function Page({
   title, subtitle, actions, children,
@@ -105,7 +105,7 @@ export function ShareButton({
   return (
     <button
       onClick={() => void shareToX(text)}
-      title={`Share to ${X_PROFILE}`}
+      title="Share to X"
       className={cls(
         'grid place-items-center rounded-md border border-krypt-border bg-krypt-surface2 text-krypt-muted transition-colors hover:border-krypt-purple/40 hover:bg-krypt-purple/10 hover:text-white',
         sz,

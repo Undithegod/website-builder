@@ -17,15 +17,11 @@ export async function startDiscordRpc(): Promise<void> {
       connected = true;
       const activity: Presence = {
         details: 'Auto-trading on Kalshi',
-        state: 'krypt.cc/tools/trader',
+        state: 'Future Trader',
         startTimestamp: Date.now(),
         largeImageKey: 'krypt',
-        largeImageText: 'Krypt Trader',
+        largeImageText: 'Future Trader',
         instance: false,
-        buttons: [
-          { label: 'Free Tools', url: 'https://krypt.cc/tools' },
-          { label: 'Krypt.cc', url: 'https://discord.gg/muzFKR657F' },
-        ],
       };
       try {
         client?.setActivity(activity);

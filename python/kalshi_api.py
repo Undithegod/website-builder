@@ -36,7 +36,7 @@ async def _get_pub_client() -> httpx.AsyncClient:
             timeout=REQUEST_TIMEOUT,
             headers={
                 "Accept": "application/json",
-                "User-Agent": "KryptTrader/1.0",
+                "User-Agent": "FutureTrader/1.0",
             },
             limits=httpx.Limits(max_connections=20, max_keepalive_connections=10),
             follow_redirects=True,
@@ -63,7 +63,7 @@ async def _get_signed_client() -> httpx.AsyncClient:
             headers={
                 "Accept": "application/json",
                 "Content-Type": "application/json",
-                "User-Agent": "KryptTrader/1.0",
+                "User-Agent": "FutureTrader/1.0",
             },
             limits=httpx.Limits(max_connections=10, max_keepalive_connections=5),
         )

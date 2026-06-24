@@ -204,7 +204,7 @@ export function registerIpc(): void {
   ipcMain.handle('profiles:import', (_e, json: string) => {
     try {
       const parsed = JSON.parse(json);
-      if (!parsed?.profile?.config) return err('Not a Krypt Trader profile');
+      if (!parsed?.profile?.config) return err('Not a Future Trader profile');
       const cur = store.get();
       const p = parsed.profile as Profile;
       const dup: Profile = {

@@ -38,7 +38,7 @@ export function Sidebar({ page, setPage }: SidebarProps) {
           </div>
           <div>
             <div className="font-pixel text-[10px] uppercase tracking-[0.18em] text-white/90">
-              Krypt
+              Future
             </div>
             <div className="text-xs text-krypt-muted">Auto-trader v1</div>
           </div>

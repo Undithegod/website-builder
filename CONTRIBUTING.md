@@ -1,4 +1,4 @@
-# Contributing to Krypt Trader
+# Contributing to Future Trader
 
 Thanks for your interest! This is a real-money trading app, so correctness and safety matter — please
 keep changes small, tested, and easy to review.

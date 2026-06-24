@@ -66,7 +66,7 @@ async def _post(url: str, payload: dict) -> None:
 
 def _krypt_footer(env: str, pos_id: int | str = "?", coid: str = "") -> dict:
     return {
-        "text": f"Krypt Trader · {env.upper()} · pos#{pos_id}"
+        "text": f"Future Trader · {env.upper()} · pos#{pos_id}"
         + (f" · {coid[:14]}" if coid else "")
     }
 
@@ -177,7 +177,7 @@ def whale_embed(whale: dict) -> dict:
             {"name": "Confidence", "value": f"{conf:.1f}%", "inline": True},
             {"name": "Edge", "value": f"+{conf - price*100:.1f} pts", "inline": True},
         ],
-        "footer": {"text": "Krypt Trader · Whale Scanner"},
+        "footer": {"text": "Future Trader · Whale Scanner"},
     }
 
 
@@ -198,7 +198,7 @@ def momentum_embed(alert: dict) -> dict:
             {"name": "Confidence", "value": f"{conf:.1f}%", "inline": True},
             {"name": "Edge", "value": f"+{conf - implied:.1f} pts", "inline": True},
         ],
-        "footer": {"text": "Krypt Trader · Momentum Scanner"},
+        "footer": {"text": "Future Trader · Momentum Scanner"},
     }
 
 
@@ -207,21 +207,21 @@ def momentum_embed(alert: dict) -> dict:
 async def send_event(url: str, kind: str, pos: dict, env: str, note: str = "") -> None:
     if not url:
         return
-    payload = {"username": "Krypt Trader", "embeds": [event_embed(kind, pos, env, note)]}
+    payload = {"username": "Future Trader", "embeds": [event_embed(kind, pos, env, note)]}
     await _post(url, payload)
 
 
 async def send_whale(url: str, whale: dict) -> None:
     if not url:
         return
-    payload = {"username": "Krypt Trader · Whale", "embeds": [whale_embed(whale)]}
+    payload = {"username": "Future Trader · Whale", "embeds": [whale_embed(whale)]}
     await _post(url, payload)
 
 
 async def send_momentum(url: str, alert: dict) -> None:
     if not url:
         return
-    payload = {"username": "Krypt Trader · Momentum", "embeds": [momentum_embed(alert)]}
+    payload = {"username": "Future Trader · Momentum", "embeds": [momentum_embed(alert)]}
     await _post(url, payload)
 
 
@@ -229,28 +229,28 @@ async def send_startup(url: str, env: str, balance_usd: float, portfolio_usd: fl
     if not url:
         return
     embed = {
-        "title": f"{EMOJI['startup']} Krypt Trader online",
+        "title": f"{EMOJI['startup']} Future Trader online",
         "color": COLOR["startup"],
         "timestamp": _now_iso(),
         "description": (
             f"Env **{env.upper()}** · Cash **${balance_usd:.2f}** · "
             f"Portfolio **${portfolio_usd:.2f}**"
         ),
-        "footer": {"text": "krypt.cc/tools/trader"},
+        "footer": {"text": "Future Trader"},
     }
-    await _post(url, {"username": "Krypt Trader", "embeds": [embed]})
+    await _post(url, {"username": "Future Trader", "embeds": [embed]})
 
 
 async def send_shutdown(url: str, note: str = "clean exit") -> None:
     if not url:
         return
     embed = {
-        "title": f"{EMOJI['shutdown']} Krypt Trader offline",
+        "title": f"{EMOJI['shutdown']} Future Trader offline",
         "color": COLOR["shutdown"],
         "timestamp": _now_iso(),
         "description": str(note)[:1000],
     }
-    await _post(url, {"username": "Krypt Trader", "embeds": [embed]})
+    await _post(url, {"username": "Future Trader", "embeds": [embed]})
 
 
 def _fmt_pnl(v: float) -> str:
@@ -284,7 +284,7 @@ def stats_embed(snap: dict, env: str) -> dict:
         else COLOR["stats"]
     )
     return {
-        "title": f"{EMOJI['stats']} Krypt Trader · Hourly Stats",
+        "title": f"{EMOJI['stats']} Future Trader · Hourly Stats",
         "color": color,
         "timestamp": _now_iso(),
         "description": (
@@ -311,7 +311,7 @@ def stats_embed(snap: dict, env: str) -> dict:
             {"name": "Total opened",
              "value": f"{total_opened}", "inline": True},
         ],
-        "footer": {"text": f"Krypt Trader · {env.upper()} · Hourly Stats"},
+        "footer": {"text": f"Future Trader · {env.upper()} · Hourly Stats"},
     }
 
 
@@ -319,7 +319,7 @@ async def send_stats(url: str, snap: dict, env: str) -> None:
     if not url:
         return
     payload = {
-        "username": "Krypt Trader · Stats",
+        "username": "Future Trader · Stats",
         "embeds": [stats_embed(snap, env)],
     }
     await _post(url, payload)

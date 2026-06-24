@@ -156,8 +156,8 @@ class PythonBackend {
       const base = join(process.resourcesPath, 'python');
       const exe =
         process.platform === 'win32'
-          ? join(base, 'krypt-trader-backend.exe')
-          : join(base, 'krypt-trader-backend');
+          ? join(base, 'future-trader-backend.exe')
+          : join(base, 'future-trader-backend');
       if (existsSync(exe)) {
         return { cmd: exe, args: [], cwd: base };
       }

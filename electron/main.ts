@@ -23,12 +23,12 @@ let mainWindow: BrowserWindow | null = null;
 function iconPath(): string {
   const candidates = [
     app.isPackaged
-      ? join(process.resourcesPath, 'app.asar.unpacked', 'resources', 'krypt.ico')
-      : join(process.cwd(), 'resources', 'krypt.ico'),
+      ? join(process.resourcesPath, 'app.asar.unpacked', 'resources', 'future.ico')
+      : join(process.cwd(), 'resources', 'future.ico'),
     app.isPackaged
-      ? join(process.resourcesPath, 'krypt.ico')
-      : join(process.cwd(), 'resources', 'krypt.ico'),
-    join(__dirname, '..', 'resources', 'krypt.ico'),
+      ? join(process.resourcesPath, 'future.ico')
+      : join(process.cwd(), 'resources', 'future.ico'),
+    join(__dirname, '..', 'resources', 'future.ico'),
   ];
   for (const c of candidates) {
     if (existsSync(c)) return c;

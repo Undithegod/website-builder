@@ -185,7 +185,7 @@ def resolve_db_path(arg_db: Optional[str]) -> Path:
         return Path(env) / "data" / "krypt-trader.db"
     appdata = os.environ.get("APPDATA")
     if appdata:
-        p = Path(appdata) / "Krypt Trader" / "data" / "krypt-trader.db"
+        p = Path(appdata) / "Future Trader" / "data" / "krypt-trader.db"
         if p.exists():
             return p
     return Path(__file__).resolve().parent / "data" / "krypt-trader.db"
@@ -214,7 +214,7 @@ def _money(x: float) -> str:
 def format_report(report: dict, source_label: str) -> str:
     o = report["overall"]
     L = []
-    L.append("═══ Krypt Trader — fee-aware signal backtest ═══")
+    L.append("═══ Future Trader — fee-aware signal backtest ═══")
     L.append(f"source: {source_label}")
     L.append(f"fee model: {report['fee_coeff']:.3f} × C × P × (1−P)   "
              f"(continuous; verify vs Kalshi's current fee schedule)")
@@ -407,7 +407,7 @@ def _crypto15m_verdict(n: int, favorite: dict, contrarian: dict, best: dict | No
 
 def format_crypto15m_report(report: dict, source_label: str) -> str:
     fc = report["fee_coeff"]
-    L = ["═══ Krypt Trader — 15-minute crypto backtest ═══",
+    L = ["═══ Future Trader — 15-minute crypto backtest ═══",
          f"source: {source_label}",
          f"fee model: {fc:.3f} × C × P × (1−P)",
          f"settled 15m signals: {report['n']}", ""]
@@ -458,7 +458,7 @@ def main() -> int:
     except Exception:
         pass
 
-    ap = argparse.ArgumentParser(description="Fee-aware Krypt Trader signal backtest")
+    ap = argparse.ArgumentParser(description="Fee-aware Future Trader signal backtest")
     ap.add_argument("--db", help="path to krypt-trader.db (default: auto-detect)")
     ap.add_argument("--fee", type=float, default=DEFAULT_FEE_COEFF,
                     help=f"fee coefficient (default {DEFAULT_FEE_COEFF})")

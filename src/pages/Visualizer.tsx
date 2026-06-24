@@ -446,10 +446,10 @@ export function VisualizerPage() {
               <ShareButton
                 size="xs"
                 text={
-                  `Krypt Trader session P&L: `
+                  `Future Trader session P&L: `
                   + `${fmtUsd(account?.sessionPnlUsd ?? 0, { sign: true })} `
                   + `(${pot.wins}W / ${pot.losses}L). `
-                  + `Free Kalshi auto-trader by @YuhgoSlavia · krypt.cc/tools/trader`
+                  + `Free Kalshi auto-trader · Future Trader`
                 }
               />
             </div>

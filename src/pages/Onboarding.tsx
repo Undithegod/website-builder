@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight, ExternalLink, Gift, ShieldAlert } from 'lucide-react';
 import { useToast } from '../state/ToastProvider';
-import { KALSHI_REFERRAL_URL } from '../utils/links';
+import { KALSHI_SIGNUP_URL } from '../utils/links';
 
 export function OnboardingModal({ onDone }: { onDone: () => void }) {
   const [step, setStep] = useState(0);
@@ -14,7 +14,7 @@ export function OnboardingModal({ onDone }: { onDone: () => void }) {
       return;
     }
     await window.krypt.state.acceptDisclaimer();
-    toast.success('Welcome to Krypt Trader');
+    toast.success('Welcome to Future Trader');
     onDone();
   };
 
@@ -24,9 +24,9 @@ export function OnboardingModal({ onDone }: { onDone: () => void }) {
         <div className="bg-krypt-glow p-1">
           <div className="rounded-t-xl bg-krypt-surface px-8 py-6 text-center">
             <div className="mx-auto mb-3 grid h-16 w-16 place-items-center rounded-2xl bg-krypt-glow shadow-krypt-strong">
-              <span className="font-pixel text-xs">K</span>
+              <span className="font-pixel text-xs">F</span>
             </div>
-            <h2 className="font-pixel text-base tracking-wider">KRYPT TRADER</h2>
+            <h2 className="font-pixel text-base tracking-wider">FUTURE TRADER</h2>
             <p className="mt-1 text-xs text-krypt-muted">
               The free Kalshi auto-trader.
             </p>
@@ -37,7 +37,7 @@ export function OnboardingModal({ onDone }: { onDone: () => void }) {
           {step === 0 && (
             <div className="space-y-4 text-sm text-white/90">
               <p>
-                Krypt Trader watches Kalshi's whale flow and momentum signals, scores
+                Future Trader watches Kalshi's whale flow and momentum signals, scores
                 them, and (optionally) auto-places contrarian bets on the highest-edge
                 setups. Everything runs locally on your machine — your API keys never
                 leave it.
@@ -59,21 +59,20 @@ export function OnboardingModal({ onDone }: { onDone: () => void }) {
               <ol className="list-decimal space-y-2 pl-4 text-sm text-krypt-muted">
                 <li>Create a Kalshi API key + RSA private key in your account settings.</li>
                 <li>Paste both into the API Keys page (we&apos;ll send you there).</li>
-                <li>Pick a strategy preset (start with <span className="text-white">Krypt Balanced</span>).</li>
+                <li>Pick a strategy preset (start with <span className="text-white">Future Balanced</span>).</li>
                 <li>Verify the connection &amp; balance, then unpause trading.</li>
                 <li>Tweak knobs in Settings — everything is live-editable.</li>
               </ol>
               <button
                 type="button"
-                onClick={() => void window.krypt.app.openExternal(KALSHI_REFERRAL_URL)}
+                onClick={() => void window.krypt.app.openExternal(KALSHI_SIGNUP_URL)}
                 className="flex w-full items-center gap-3 rounded-lg border border-krypt-purple/40 bg-gradient-to-r from-krypt-indigo/10 via-krypt-purple/10 to-krypt-pink/10 p-3 text-left transition-colors hover:border-krypt-purple"
               >
                 <Gift className="h-5 w-5 shrink-0 text-krypt-purple" />
                 <div className="flex-1">
                   <div className="text-sm text-white">No Kalshi account yet?</div>
                   <div className="text-xs text-krypt-muted">
-                    Sign up via our referral and Kalshi gives you{' '}
-                    <span className="text-white">$25 free</span> after your first deposit.
+                    Create a Kalshi account to start trading.
                   </div>
                 </div>
                 <ExternalLink className="h-4 w-4 text-krypt-muted" />
@@ -93,7 +92,7 @@ export function OnboardingModal({ onDone }: { onDone: () => void }) {
               <div className="flex items-start gap-3 rounded-lg border border-krypt-loss/30 bg-krypt-loss/5 p-3 text-krypt-loss">
                 <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0" />
                 <div className="text-xs leading-relaxed">
-                  <strong>Disclaimer.</strong> Krypt Trader is provided as-is, free.
+                  <strong>Disclaimer.</strong> Future Trader is provided as-is, free.
                   Auto-trading involves risk; all P&amp;L is your own. We make no
                   guarantee of profitability. You are solely responsible for
                   compliance with Kalshi&apos;s terms of service and applicable
@@ -114,15 +113,14 @@ export function OnboardingModal({ onDone }: { onDone: () => void }) {
               </label>
               <button
                 type="button"
-                onClick={() => void window.krypt.app.openExternal(KALSHI_REFERRAL_URL)}
+                onClick={() => void window.krypt.app.openExternal(KALSHI_SIGNUP_URL)}
                 className="flex w-full items-center gap-3 rounded-lg border border-krypt-purple/40 bg-gradient-to-r from-krypt-indigo/10 via-krypt-purple/10 to-krypt-pink/10 p-3 text-left transition-colors hover:border-krypt-purple"
               >
                 <Gift className="h-5 w-5 shrink-0 text-krypt-purple" />
                 <div className="flex-1 text-xs">
                   <div className="text-white">No Kalshi account yet?</div>
                   <div className="text-krypt-muted">
-                    Sign up with our referral — Kalshi gives you{' '}
-                    <span className="text-white">$25 free</span> after your first deposit.
+                    Create a Kalshi account to start trading.
                   </div>
                 </div>
                 <ExternalLink className="h-4 w-4 text-krypt-muted" />

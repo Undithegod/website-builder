@@ -89,7 +89,7 @@ export const BUILTIN_STRATEGIES: StrategyPreset[] = [
   },
   {
     id: 'krypt-conservative',
-    name: 'Krypt Conservative',
+    name: 'Future Conservative',
     tagline: 'Tight sizing, high-edge only, capital-preservation mode.',
     description:
       'Only trades signals with edge ≥ 8pts and confidence ≥ 65%. Smaller sizing (1-3% of bankroll), $25 hard cap. Daily stop-loss at -$25. Trades every category, so net-negative after fees in the data despite the tight gates — capital-preservation, not edge.',
@@ -112,7 +112,7 @@ export const BUILTIN_STRATEGIES: StrategyPreset[] = [
   },
   {
     id: 'krypt-aggressive',
-    name: 'Krypt Aggressive',
+    name: 'Future Aggressive',
     tagline: 'More signals, larger sizing, higher variance.',
     description:
       'Loosens edge gates to 3pts and confidence to 50%. Sizing scales 4-10% of bankroll, $100 cap. Higher max-open count. Trades every category — net-negative after fees in the data. Use only with a bankroll you can stand to drop 30% on a bad day.',
@@ -150,7 +150,7 @@ export const BUILTIN_STRATEGIES: StrategyPreset[] = [
   },
   {
     id: 'krypt-balanced',
-    name: 'Krypt Balanced',
+    name: 'Future Balanced',
     tagline: 'Whales + momentum, both gates active.',
     description:
       'The original everyday config: both whale and trade-cluster momentum signals, edge ≥ 5pts, confidence ≥ 55%, every category, 2-6% sizing, $50 cap. Backtests net-NEGATIVE after fees on your data because it trades the losing categories too — kept as a neutral baseline. For a positive backtested edge use Edge Stack.',

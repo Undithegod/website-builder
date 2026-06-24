@@ -1,4 +1,4 @@
-; Krypt Trader NSIS installer add-ons.
+; Future Trader NSIS installer add-ons.
 ; Loaded by electron-builder (see package.json -> build.nsis.include).
 
 !macro customInstall

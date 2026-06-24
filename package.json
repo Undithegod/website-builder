@@ -1,21 +1,11 @@
 {
-  "name": "krypt-trader",
-  "productName": "Krypt Trader",
+  "name": "future-trader",
+  "productName": "Future Trader",
   "version": "1.2.0",
-  "description": "A free, fully-featured Kalshi auto-trading bot. Whale tracker, momentum scanner, and configurable trading engine in one polished desktop app. Part of the Krypt free tools suite.",
+  "description": "A free, fully-featured Kalshi auto-trading bot. Whale tracker, momentum scanner, and configurable trading engine in one polished desktop app.",
   "main": "dist-electron/main.js",
   "author": {
-    "name": "Krypt",
-    "email": "hi@krypt.cc",
-    "url": "https://krypt.cc"
-  },
-  "homepage": "https://krypt.cc/tools/trader",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/scripflipped/krypt-trader.git"
-  },
-  "bugs": {
-    "url": "https://github.com/scripflipped/krypt-trader/issues"
+    "name": "Future Trader"
   },
   "license": "MIT",
   "private": true,
@@ -55,8 +45,8 @@
     "vite-plugin-electron-renderer": "^0.14.5"
   },
   "build": {
-    "appId": "cc.krypt.trader",
-    "productName": "Krypt Trader",
+    "appId": "app.future.trader",
+    "productName": "Future Trader",
     "files": [
       "dist/**",
       "dist-electron/**",
@@ -64,7 +54,7 @@
     ],
     "extraResources": [
       {
-        "from": "python/dist/krypt-trader-backend",
+        "from": "python/dist/future-trader-backend",
         "to": "python",
         "filter": ["**/*"]
       }
@@ -79,7 +69,7 @@
     },
     "win": {
       "target": ["nsis"],
-      "icon": "resources/krypt.ico",
+      "icon": "resources/future.ico",
       "artifactName": "${productName}-Setup-${version}.${ext}"
     },
     "nsis": {
@@ -89,11 +79,11 @@
       "createStartMenuShortcut": true,
       "menuCategory": false,
       "runAfterFinish": true,
-      "installerIcon": "resources/krypt.ico",
-      "uninstallerIcon": "resources/krypt.ico",
-      "uninstallDisplayName": "Krypt Trader",
+      "installerIcon": "resources/future.ico",
+      "uninstallerIcon": "resources/future.ico",
+      "uninstallDisplayName": "Future Trader",
       "include": "build/installer.nsh",
-      "shortcutName": "Krypt Trader"
+      "shortcutName": "Future Trader"
     },
     "publish": null
   }

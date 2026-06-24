@@ -8,7 +8,7 @@ import { useApp } from '../state/AppStateProvider';
 import { useToast } from '../state/ToastProvider';
 import { Card, Page, Section } from '../components/common';
 import { cls } from '../utils/format';
-import { KALSHI_REFERRAL_URL } from '../utils/links';
+import { KALSHI_SIGNUP_URL } from '../utils/links';
 
 const ENV_LABEL: Record<KalshiEnv, string> = {
   demo: 'Demo',
@@ -59,7 +59,7 @@ export function ApiKeysPage() {
   return (
     <Page
       title="API Keys"
-      subtitle="Save Kalshi credentials for both Demo and Live accounts. Stored locally under %APPDATA%/Krypt Trader/credentials and never sent off-machine."
+      subtitle="Save Kalshi credentials for both Demo and Live accounts. Stored locally under %APPDATA%/Future Trader/credentials and never sent off-machine."
       actions={
         <button onClick={() => void reload()} className="krypt-btn-default" title="Re-read credential status from disk">
           <RefreshCcw className="h-4 w-4" /> Refresh
@@ -140,7 +140,7 @@ export function ApiKeysPage() {
       <Section title="Security notes">
         <Card>
           <ul className="list-disc space-y-1.5 pl-5 text-xs text-krypt-muted">
-            <li>Keys are written per-env to <span className="font-mono text-white">%APPDATA%/Krypt Trader/credentials/apikey.&lt;env&gt;.txt</span> with default user-only permissions.</li>
+            <li>Keys are written per-env to <span className="font-mono text-white">%APPDATA%/Future Trader/credentials/apikey.&lt;env&gt;.txt</span> with default user-only permissions.</li>
             <li>The Python backend signs requests locally with RSA-PSS; nothing is sent to any server other than Kalshi&apos;s.</li>
             <li>You can save Demo and Live credentials at the same time and flip between them with the Active session toggle.</li>
             <li>Click &quot;Delete saved keys&quot; on a slot before uninstalling if you want them gone.</li>
@@ -160,15 +160,14 @@ function ReferralBanner() {
       <div className="flex-1 text-sm">
         <div className="font-medium text-white">No Kalshi account yet?</div>
         <div className="mt-0.5 text-xs text-krypt-muted">
-          Sign up through our referral and Kalshi gives you{' '}
-          <span className="text-white">$25 free</span> after your first deposit.
+          Create a Kalshi account to start trading.
         </div>
       </div>
       <button
-        onClick={() => void window.krypt.app.openExternal(KALSHI_REFERRAL_URL)}
+        onClick={() => void window.krypt.app.openExternal(KALSHI_SIGNUP_URL)}
         className="krypt-btn-primary"
       >
-        <Gift className="h-4 w-4" /> Sign up + claim $25 <ExternalLink className="h-3 w-3" />
+        <Gift className="h-4 w-4" /> Sign up to Kalshi <ExternalLink className="h-3 w-3" />
       </button>
     </div>
   );

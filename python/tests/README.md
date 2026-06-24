@@ -1,6 +1,6 @@
 # Backend tests
 
-Fast, hermetic unit tests for the Krypt Trader Python backend.
+Fast, hermetic unit tests for the Future Trader Python backend.
 
 ## Run
 

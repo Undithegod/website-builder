@@ -19,7 +19,7 @@ console.log('>> Running PyInstaller (this takes ~60s)');
 run(VENV_PY, [
   '-m', 'PyInstaller',
   '--noconfirm',
-  '--name', 'krypt-trader-backend',
+  '--name', 'future-trader-backend',
   '--console',
   '--hidden-import', 'db',
   '--hidden-import', 'scanner',
@@ -38,9 +38,9 @@ run(VENV_PY, [
   'service.py',
 ]);
 
-const out = join(PY_DIR, 'dist', 'krypt-trader-backend');
+const out = join(PY_DIR, 'dist', 'future-trader-backend');
 if (!existsSync(out)) {
   console.error('!! PyInstaller did not produce', out);
   process.exit(1);
 }
-console.log('>> OK \u2014 backend bundled at python/dist/krypt-trader-backend');
+console.log('>> OK \u2014 backend bundled at python/dist/future-trader-backend');

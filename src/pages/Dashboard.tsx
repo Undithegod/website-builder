@@ -102,9 +102,9 @@ export function DashboardPage({ onNav }: DashboardProps) {
           label="Total Balance"
           value={fmtUsd(account?.totalUsd)}
           hint={`cash ${fmtUsd(account?.cashUsd)} · port ${fmtUsd(account?.portfolioUsd)}`}
-          shareText={`Krypt Trader balance: ${fmtUsd(account?.totalUsd)} `
+          shareText={`Future Trader balance: ${fmtUsd(account?.totalUsd)} `
             + `(${fmtUsd(alltimePnl, { sign: true })} since I started). `
-            + `Free Kalshi auto-trader by @YuhgoSlavia · krypt.cc/tools/trader`}
+            + `Free Kalshi auto-trader · Future Trader`}
         />
         <ShareableStat
           label="Session P&L"
@@ -115,9 +115,9 @@ export function DashboardPage({ onNav }: DashboardProps) {
               : 'session baseline pending'
           }
           accent={sessionPnl >= 0 ? 'good' : 'bad'}
-          shareText={`This session on Krypt Trader: ${sessionPnl >= 0 ? '+' : ''}${fmtUsd(sessionPnl)} `
+          shareText={`This session on Future Trader: ${sessionPnl >= 0 ? '+' : ''}${fmtUsd(sessionPnl)} `
             + `(${fmtPct(sessionRoi)} ROI). `
-            + `Free Kalshi auto-trader by @YuhgoSlavia · krypt.cc/tools/trader`}
+            + `Free Kalshi auto-trader · Future Trader`}
         />
         <StatCard
           label="Open Positions"
@@ -136,9 +136,9 @@ export function DashboardPage({ onNav }: DashboardProps) {
               : 'pending baseline'
           }
           accent={alltimePnl >= 0 ? 'good' : 'bad'}
-          shareText={`All-time on Krypt Trader: ${alltimePnl >= 0 ? '+' : ''}${fmtUsd(alltimePnl)} `
+          shareText={`All-time on Future Trader: ${alltimePnl >= 0 ? '+' : ''}${fmtUsd(alltimePnl)} `
             + `(${fmtPct(account?.roiPct ?? 0)}). `
-            + `Free Kalshi auto-trader by @YuhgoSlavia · krypt.cc/tools/trader`}
+            + `Free Kalshi auto-trader · Future Trader`}
         />
         <ShareableStat
           label="Win Rate"
@@ -146,9 +146,9 @@ export function DashboardPage({ onNav }: DashboardProps) {
             ? `${(account?.winRate ?? 0).toFixed(1)}%`
             : '—'}
           hint={`${account?.wins ?? 0}W / ${account?.losses ?? 0}L · pos-derived realized ${fmtUsd(realizedPos, { sign: true })}`}
-          shareText={`Krypt Trader win rate: ${(account?.winRate ?? 0).toFixed(1)}% `
+          shareText={`Future Trader win rate: ${(account?.winRate ?? 0).toFixed(1)}% `
             + `(${account?.wins ?? 0}W / ${account?.losses ?? 0}L). `
-            + `Free Kalshi auto-trader by @YuhgoSlavia · krypt.cc/tools/trader`}
+            + `Free Kalshi auto-trader · Future Trader`}
         />
       </div>
 

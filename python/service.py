@@ -1250,7 +1250,7 @@ async def _main() -> None:
     )
     STATE.started_at = datetime.now(timezone.utc).isoformat()
     db.init_db()
-    logger.info("Krypt Trader backend starting")
+    logger.info("Future Trader backend starting")
 
     active_env = STATE.cfg.get("kalshi_env", "demo")
     try:

@@ -1,12 +1,11 @@
 import {
   Activity, AlertTriangle, BarChart3, BookOpen, Briefcase, CheckCircle2,
-  ExternalLink, Eye, FlaskConical, Gift, KeyRound, Layers, Sparkles, Target, Twitter, Zap,
+  ExternalLink, Eye, FlaskConical, Gift, KeyRound, Layers, Sparkles, Target, Zap,
 } from 'lucide-react';
 import { Card, Page, Section } from '../components/common';
 import {
-  KALSHI_DEMO_GUIDE, KALSHI_DEMO_SIGNUP, KALSHI_DEMO_URL, KALSHI_REFERRAL_URL,
+  KALSHI_DEMO_GUIDE, KALSHI_DEMO_SIGNUP, KALSHI_DEMO_URL, KALSHI_SIGNUP_URL,
 } from '../utils/links';
-import { followYuhgo, X_PROFILE } from '../utils/share';
 
 export function GuidePage() {
   const open = (url: string) => () => void window.krypt.app.openExternal(url);
@@ -14,7 +13,7 @@ export function GuidePage() {
   return (
     <Page
       title="Guide"
-      subtitle="How Krypt Trader works, what each setting does, and the trading edge it tries to capture."
+      subtitle="How Future Trader works, what each setting does, and the trading edge it tries to capture."
     >
       <Card className="mb-6 border-krypt-purple/30 bg-gradient-to-br from-krypt-purple/15 via-krypt-glow/20 to-transparent">
         <div className="flex flex-col items-start gap-4 md:flex-row md:items-center">
@@ -23,25 +22,17 @@ export function GuidePage() {
           </div>
           <div className="flex-1">
             <div className="text-sm font-semibold text-white">
-              New to Kalshi? Claim $25 free with our referral.
+              New to Kalshi? Create an account to start trading.
             </div>
             <p className="mt-1 text-xs text-krypt-muted">
-              Sign up via the Krypt referral link and Kalshi credits your account
-              with $25 after your first deposit. Costs you nothing, supports the
-              tool. Use it before connecting your API keys to maximize your starting
-              bankroll.
+              Sign up for Kalshi and fund your account, then connect your API keys
+              here to start trading. Use the demo environment first to get
+              comfortable before going live.
             </p>
           </div>
           <div className="flex flex-col gap-2 shrink-0">
-            <button onClick={open(KALSHI_REFERRAL_URL)} className="krypt-btn-primary">
-              <Gift className="h-4 w-4" /> Claim $25 on Kalshi <ExternalLink className="h-3 w-3" />
-            </button>
-            <button
-              onClick={() => void followYuhgo()}
-              className="krypt-btn-default"
-              title={`Open ${X_PROFILE} on X`}
-            >
-              <Twitter className="h-4 w-4" /> Follow {X_PROFILE} <ExternalLink className="h-3 w-3" />
+            <button onClick={open(KALSHI_SIGNUP_URL)} className="krypt-btn-primary">
+              <Gift className="h-4 w-4" /> Sign up to Kalshi <ExternalLink className="h-3 w-3" />
             </button>
           </div>
         </div>

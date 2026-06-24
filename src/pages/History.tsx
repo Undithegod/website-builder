@@ -127,17 +127,17 @@ function RunHistory({ runs, env }: { runs: BotRun[]; env?: string }) {
           value={fmtUsd(totals.pnl, { sign: true })}
           accent={totals.pnl >= 0 ? 'good' : 'bad'}
           hint={`${runs.length} run${runs.length === 1 ? '' : 's'} · ${env ?? 'all envs'}`}
-          shareText={`Krypt Trader has run ${runs.length}× and netted ${fmtUsd(totals.pnl, { sign: true })} `
+          shareText={`Future Trader has run ${runs.length}× and netted ${fmtUsd(totals.pnl, { sign: true })} `
             + `(${totals.wins}W / ${totals.losses}L). `
-            + `Free Kalshi auto-trader by @YuhgoSlavia · krypt.cc/tools/trader`}
+            + `Free Kalshi auto-trader · Future Trader`}
         />
         <ShareableStat
           label="Run win rate"
           value={fmtPct(totals.completed.length ? (totals.winningRuns / totals.completed.length) * 100 : 0)}
           hint={`${totals.winningRuns} green of ${totals.completed.length} finished`}
           accent={totals.winningRuns >= totals.completed.length / 2 ? 'good' : 'warn'}
-          shareText={`${totals.winningRuns} out of ${totals.completed.length} Krypt Trader sessions ended green. `
-            + `Free Kalshi auto-trader by @YuhgoSlavia · krypt.cc/tools/trader`}
+          shareText={`${totals.winningRuns} out of ${totals.completed.length} Future Trader sessions ended green. `
+            + `Free Kalshi auto-trader · Future Trader`}
         />
         <StatCard
           label="Trades opened (total)"
@@ -160,7 +160,7 @@ function RunHistory({ runs, env }: { runs: BotRun[]; env?: string }) {
           </div>
         }>
           {runs.length === 0 ? (
-            <Empty title="No runs yet" description="A new run starts every time you launch Krypt Trader." />
+            <Empty title="No runs yet" description="A new run starts every time you launch Future Trader." />
           ) : (
             <div className="h-56">
               <ResponsiveContainer>
@@ -341,18 +341,18 @@ function TradeHistory({ resolved, account }: {
           value={fmtUsd(totals.realized, { sign: true })}
           accent={totals.realized >= 0 ? 'good' : 'bad'}
           hint={`${resolved.length} resolved trades`}
-          shareText={`My Krypt Trader history: ${fmtUsd(totals.realized, { sign: true })} `
+          shareText={`My Future Trader history: ${fmtUsd(totals.realized, { sign: true })} `
             + `realized over ${resolved.length} trades · ${fmtPct(totals.wr)} win rate. `
-            + `Free Kalshi auto-trader by @YuhgoSlavia · krypt.cc/tools/trader`}
+            + `Free Kalshi auto-trader · Future Trader`}
         />
         <ShareableStat
           label="Win Rate"
           value={totals.wins + totals.losses > 0 ? fmtPct(totals.wr) : '—'}
           hint={`${totals.wins}W · ${totals.losses}L`}
           accent={totals.wr >= 50 ? 'good' : 'warn'}
-          shareText={`Krypt Trader hit rate: ${fmtPct(totals.wr)} `
+          shareText={`Future Trader hit rate: ${fmtPct(totals.wr)} `
             + `(${totals.wins}W / ${totals.losses}L). `
-            + `Free Kalshi auto-trader by @YuhgoSlavia · krypt.cc/tools/trader`}
+            + `Free Kalshi auto-trader · Future Trader`}
         />
         <StatCard
           label="Total Risked"
@@ -363,10 +363,10 @@ function TradeHistory({ resolved, account }: {
           label="ROI on Capital"
           value={fmtPct(totals.cost > 0 ? (totals.realized / totals.cost) * 100 : 0)}
           accent={totals.realized >= 0 ? 'good' : 'bad'}
-          shareText={`Krypt Trader ROI on capital: `
+          shareText={`Future Trader ROI on capital: `
             + `${fmtPct(totals.cost > 0 ? (totals.realized / totals.cost) * 100 : 0)} `
             + `over ${resolved.length} trades. `
-            + `Free Kalshi auto-trader by @YuhgoSlavia · krypt.cc/tools/trader`}
+            + `Free Kalshi auto-trader · Future Trader`}
         />
       </div>
 

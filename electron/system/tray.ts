@@ -14,14 +14,14 @@ interface TrayHandlers {
 function iconPath(): string {
   const candidates = [
     app.isPackaged
-      ? join(process.resourcesPath, 'app.asar.unpacked', 'resources', 'krypt.ico')
-      : join(process.cwd(), 'resources', 'krypt.ico'),
+      ? join(process.resourcesPath, 'app.asar.unpacked', 'resources', 'future.ico')
+      : join(process.cwd(), 'resources', 'future.ico'),
     app.isPackaged
-      ? join(process.resourcesPath, 'krypt.ico')
-      : join(process.cwd(), 'resources', 'krypt.ico'),
-    join(__dirname, '..', 'resources', 'krypt.ico'),
-    join(__dirname, '..', 'resources', 'krypt.png'),
-    join(process.cwd(), 'resources', 'krypt.png'),
+      ? join(process.resourcesPath, 'future.ico')
+      : join(process.cwd(), 'resources', 'future.ico'),
+    join(__dirname, '..', 'resources', 'future.ico'),
+    join(__dirname, '..', 'resources', 'future.png'),
+    join(process.cwd(), 'resources', 'future.png'),
   ];
   for (const c of candidates) {
     if (existsSync(c)) return c;
@@ -33,7 +33,7 @@ export function installTray(handlers: TrayHandlers): Tray {
   if (tray && !tray.isDestroyed()) return tray;
   const img = nativeImage.createFromPath(iconPath());
   tray = new Tray(img.isEmpty() ? nativeImage.createEmpty() : img);
-  tray.setToolTip('Krypt Trader');
+  tray.setToolTip('Future Trader');
   tray.on('click', () => handlers.openWindow());
   tray.on('double-click', () => handlers.openWindow());
   rebuild(handlers);
@@ -44,7 +44,7 @@ export function rebuild(handlers: TrayHandlers): void {
   if (!tray) return;
   const trading = handlers.isTrading();
   const menu = Menu.buildFromTemplate([
-    { label: 'Open Krypt Trader', click: () => handlers.openWindow() },
+    { label: 'Open Future Trader', click: () => handlers.openWindow() },
     { type: 'separator' },
     {
       label: trading ? 'Pause Trading' : 'Resume Trading',

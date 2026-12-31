@@ -7,7 +7,7 @@ import path from 'node:path';
 const home = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-'));
 process.env.STUDIO_HOME = home; process.env.STUDIO_MAX = '1';
 process.env.STUDIO_CLAUDE = path.resolve(import.meta.dirname, 'fake-claude.mjs');
-const { state, tick, pick, review, blocked, activeCount, prepare, playDir } = await import('../studio/pipeline.mjs');
+const { state, tick, pick, review, blocked, activeCount, setFloor, prepare, playDir } = await import('../studio/pipeline.mjs');
 const { tools, config } = await import('../studio/engines.mjs');
 const { DESKS, FLOORS } = await import('../studio/roster.mjs');
 const until = async (f, s) => { const end = Date.now() + s * 1000; while (!f()) { if (Date.now() > end) throw new Error('timed out'); await new Promise((r) => setTimeout(r, 200)); } };
@@ -15,6 +15,14 @@ const until = async (f, s) => { const end = Date.now() + s * 1000; while (!f()) 
 test('48 desks, 6 floors, every lane is different', () => {
   assert.equal(DESKS.length, 48); assert.equal(FLOORS.length, 6);
   assert.equal(new Set(DESKS.map((d) => d.lane)).size, 48); assert.equal(new Set(DESKS.map((d) => d.name)).size, 48);
+});
+
+test('only the floors that are on start new games, and all their desks take turns', () => {
+  assert.deepEqual(state.off, [0, 1, 2, 3]);
+  const got = Array.from({ length: 16 }, () => { const g = pick(); g.running = true; return g; });
+  assert.equal(new Set(got.map((g) => g.desk)).size, 16); assert.deepEqual([...new Set(got.map((g) => g.floor))].sort(), [4, 5]); assert.equal(pick(), null);
+  setFloor(4, false); assert.throws(() => setFloor(5, false), /has to stay on/); got[0].running = false; assert.equal(pick().id, got[0].id, 'a started game is still finished');
+  for (const g of got) delete state.games[g.id]; for (const f of [0, 1, 2, 3, 4]) setFloor(f, true);
 });
 
 test('new games spread over the floors, and started games come first', () => {

@@ -9,7 +9,7 @@ const W = path.join(HOME, 'workshop'); const STATE = path.join(W, 'state.json');
 const GAMES = path.join(W, 'games'); const BOOK = path.join(W, 'playbook');
 for (const d of [GAMES, BOOK, 'check', 'approved', 'rejected'].map((x) => path.resolve(HOME, x))) fs.mkdirSync(d, { recursive: true });
 
-export const state = { games: {}, desks: {}, paused: false, spend: {}, limitUntil: 0, count: 0, last: {} };
+export const state = { games: {}, desks: {}, paused: false, spend: {}, limitUntil: 0, count: 0, last: {}, off: [0, 1, 2, 3] }; // off: floors that start no new games
 if (fs.existsSync(STATE)) Object.assign(state, JSON.parse(fs.readFileSync(STATE, 'utf8')));
 for (const d of DESKS) state.desks[d.id] = { notes: [], ...state.desks[d.id], activity: '', busy: false };
 for (const g of Object.values(state.games)) if (g.running) g.running = false; // the studio was restarted mid-job
@@ -207,6 +207,13 @@ function newGame(desk) {
   const engine = engineChoice(); fs.mkdirSync(gameDir(id), { recursive: true }); scaffold(gameDir(id), engine, id);
   return (state.games[id] = { id, desk, floor: d.floor, engine, status: 'making', stage: 'concept', createdAt: Date.now() });
 }
+/** Turns a floor on or off. A floor that is off still finishes the games it has started. */
+export function setFloor(floor, on) {
+  if (!FLOORS[floor]) throw new Error('No such floor.');
+  const off = state.off.filter((f) => f !== floor); if (!on) off.push(floor);
+  if (off.length >= FLOORS.length) throw new Error('One floor has to stay on. Pause the studio to stop everything.');
+  state.off = off; save();
+}
 /** Finish started games before new ones; among equals, the floor that has waited longest goes first. */
 export function pick() {
   const making = Object.values(state.games).filter((g) => g.status === 'making');
@@ -216,7 +223,7 @@ export function pick() {
   const taken = new Set(making.map((g) => g.desk)); const all = Object.values(state.games);
   const load = (f) => all.filter((g) => g.floor === f && g.status === 'making').length;
   const made = (k, v) => all.filter((g) => g[k] === v).length;
-  const free = DESKS.filter((d) => !taken.has(d.id) && !state.desks[d.id].busy)
+  const free = DESKS.filter((d) => !state.off.includes(d.floor) && !taken.has(d.id) && !state.desks[d.id].busy)
     .sort((a, b) => load(a.floor) - load(b.floor) || made('floor', a.floor) - made('floor', b.floor) || made('desk', a.id) - made('desk', b.id) || a.id - b.id);
   return free[0] ? newGame(free[0].id) : null;
 }

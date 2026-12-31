@@ -23,6 +23,10 @@ On a Mac or Linux, run `./start-studio.sh`. For work around the clock, set the c
 
 **The agents start working as soon as the studio starts, and that uses your Claude plan or API credit.** Press Tab in the office to pause.
 
+## Which floors work
+
+Floors 5 and 6 are on to begin with, all 8 desks on each; the desks take turns when `maxAgents` is lower. Press Tab in the office to turn a floor on or off. A floor that is off starts no new games, but finishes the ones it has started.
+
 ## Test a game
 
 Every floor has a test studio at the end of the corridor (press T to go straight there). The wall-sized screen shows a game: press E, or just walk into it, and you step through into the game itself. L changes the game. F9 or the button at the top brings you back, and a finished game then asks for your verdict: approve, send back with notes, or reject.

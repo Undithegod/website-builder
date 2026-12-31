@@ -130,7 +130,7 @@ const deskInfo = (i) => S.desks[floor * S.perFloor + i];
 const gamesOf = (id) => S.games.filter((g) => g.desk === id);
 const currentGame = (id) => { const l = gamesOf(id); return l.filter((g) => g.status === 'making').at(-1) || l.at(-1); };
 const lastShot = (id) => { for (const g of gamesOf(id).reverse()) if (g.captures?.length) return { g, c: g.captures.at(-1) }; return null; };
-const statusOf = (d, g) => (d.busy ? d.activity || 'Working' : !g ? 'Not started yet' : g.status === 'making' ? (g.error ? 'Will try again' : 'Next step is queued') : { check: 'Waiting for your check', approved: 'Approved', rejected: 'Rejected', shelved: 'Shelved' }[g.status]);
+const statusOf = (d, g) => (d.busy ? d.activity || 'Working' : !g ? (S.off.includes(d.floor) ? 'This floor is off' : 'Not started yet') : g.status === 'making' ? (g.error ? 'Will try again' : 'Next step is queued') : { check: 'Waiting for your check', approved: 'Approved', rejected: 'Rejected', shelved: 'Shelved' }[g.status]);
 
 function paint() {
   const f = S.floors[floor]; const color = f.color;
@@ -373,9 +373,10 @@ function talkTo(ids) {
 function directory() {
   const c = (f, s) => S.games.filter((g) => g.floor === f && g.status === s).length; const waiting = S.games.filter((g) => g.status === 'check');
   openSheet(`<div class="row"><h1>The building</h1><button class="push" id="pause">${S.paused ? 'Start working again' : 'Pause the studio'}</button></div><p class="dim">${esc(S.blocked || `${S.active} of ${S.max} slots are working`)}. Engine: ${esc(S.engine)}.</p>
-  <table><thead><tr><th>Floor</th><th class="n">In progress</th><th class="n">To check</th><th class="n">Approved</th><th class="n">Rejected</th><th class="n">Shelved</th><th></th></tr></thead><tbody>${S.floors.map((f, i) => `<tr><td><span class="dot" style="background:${f.color}"></span>${i + 1}. ${esc(f.name)}</td>${['making', 'check', 'approved', 'rejected', 'shelved'].map((s) => `<td class="n">${c(i, s)}</td>`).join('')}<td class="a"><button data-ride="${i}" ${i === floor ? 'disabled' : ''}>${i === floor ? 'You are here' : 'Go'}</button></td></tr>`).join('')}</tbody></table>
+  <table><thead><tr><th>Floor</th><th class="n">In progress</th><th class="n">To check</th><th class="n">Approved</th><th class="n">Rejected</th><th class="n">Shelved</th><th>New games</th><th></th></tr></thead><tbody>${S.floors.map((f, i) => `<tr><td><span class="dot" style="background:${f.color}"></span>${i + 1}. ${esc(f.name)}</td>${['making', 'check', 'approved', 'rejected', 'shelved'].map((s) => `<td class="n">${c(i, s)}</td>`).join('')}<td><button data-floor="${i}" aria-pressed="${!S.off.includes(i)}" aria-label="New games on floor ${i + 1}">${S.off.includes(i) ? 'Off' : 'On'}</button></td><td class="a"><button data-ride="${i}" ${i === floor ? 'disabled' : ''}>${i === floor ? 'You are here' : 'Go'}</button></td></tr>`).join('')}</tbody></table><p id="msg" role="alert"></p>
   <h2>Ready for your check</h2>${waiting.length ? `<table><tbody>${waiting.map((g) => `<tr><td><b>${esc(g.title)}</b><br><span class="dim">${esc(g.hook)}</span></td><td>${esc(S.floors[g.floor].name)}</td><td class="a"><button data-check="${g.id}">Check</button></td></tr>`).join('')}</tbody></table>` : '<p class="dim">Nothing yet. Finished games appear here and on the wall of their floor.</p>'}<div class="row"><button data-close>Back to the office</button></div>`, (e) => { if (e.code === 'Tab') { e.preventDefault(); closeSheet(); } });
   card.querySelectorAll('[data-ride]').forEach((x) => { x.onclick = () => { closeSheet(); ride(Number(x.dataset.ride)); }; }); card.querySelectorAll('[data-check]').forEach((x) => { x.onclick = () => checkGame(x.dataset.check); });
+  card.querySelectorAll('[data-floor]').forEach((x) => { x.onclick = async () => { const i = Number(x.dataset.floor); try { await api('/api/floor', { floor: i, on: S.off.includes(i) }); await refresh(); directory(); } catch (e) { $('msg').textContent = e.message; } }; });
   $('pause').onclick = async () => { await api('/api/pause', { paused: !S.paused }); await refresh(); directory(); };
 }
 addEventListener('keydown', (e) => {

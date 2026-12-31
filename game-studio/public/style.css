@@ -37,6 +37,7 @@ textarea { width: 100%; min-height: 84px; font: inherit; color: var(--ink); back
 .steps li.done { color: var(--ink); } .steps li.done::before { background: var(--accent); border-color: var(--accent); } .steps li.now { color: var(--ink); font-weight: 600; } .steps li.now::before { border-color: var(--accent); }
 .err { background: #3a2320; padding: 10px 12px; border-radius: 4px; font-size: 14px; white-space: pre-wrap; max-height: 170px; overflow: auto; }
 table { width: 100%; border-collapse: collapse; margin: 8px 0 20px; } th { text-align: left; color: var(--dim); font-weight: 400; font-size: 14px; } th, td { padding: 8px 12px 8px 0; border-bottom: 1px solid #263834; vertical-align: middle; } td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; } td.a { text-align: right; padding-right: 0; }
+button[aria-pressed=true] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 10px; }
 @media (max-width: 900px) { .split { grid-template-columns: 1fr; } #prompt { min-width: 0; width: 92vw; } }
 @media (prefers-reduced-motion: reduce) { #fade, #game iframe { transition: none; } }

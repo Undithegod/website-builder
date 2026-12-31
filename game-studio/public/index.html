@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Studio</title>
+<link rel="stylesheet" href="/style.css">
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="fade"><b id="lift"></b></div>
+<div id="cross"></div>
+<header id="top"><strong id="floorName"></strong><span id="status"></span></header>
+<div id="prompt" hidden><p id="who"></p><p id="keys"></p></div>
+<div id="say" role="status" hidden></div>
+<section id="start" class="sheet">
+  <div class="card small">
+    <h1>Game Studio</h1>
+    <p id="startLine">Loading the office…</p>
+    <dl class="keys"><dt>W A S D</dt><dd>Walk, hold Shift to run</dd><dt>Mouse</dt><dd>Look</dd><dt>E</dt><dd>Inspect a desk or a finished game</dd><dt>F</dt><dd>Talk</dd><dt>C</dt><dd>Invite to the meeting room</dd><dt>1 to 6</dt><dd>Take the lift to a floor</dd><dt>Tab</dt><dd>Building list and games to check</dd></dl>
+    <button id="enter" class="main" disabled>Walk in</button>
+  </div>
+</section>
+<section id="sheet" class="sheet" hidden><div class="card" id="card" role="dialog" aria-modal="true" tabindex="-1"></div></section>
+<script type="module" src="/office.js"></script>
+</body>
+</html>

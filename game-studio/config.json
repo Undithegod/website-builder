@@ -1,0 +1,15 @@
+{
+  "port": 4848,
+  "maxAgents": 6,
+  "model": "sonnet",
+  "engine": "auto",
+  "dailyBudgetUsd": null,
+  "jobTimeoutMinutes": 45,
+  "maxAttempts": 3,
+  "paths": {
+    "claude": "",
+    "blender": "",
+    "godot": "",
+    "unreal": ""
+  }
+}

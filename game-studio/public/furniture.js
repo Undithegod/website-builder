@@ -33,6 +33,7 @@ export const M = {
   leaf: std('#4f8a45', 0.55, { side: THREE.DoubleSide }), leaf2: std('#86ab4a', 0.55, { side: THREE.DoubleSide }), soil: std('#2f241c', 1), coffee: std('#2a160c', 0.15),
   pencil: std('#d8402c', 0.5), chair: std('#273240', 0.85), glass: new THREE.MeshPhysicalMaterial({ color: '#dff0f0', roughness: 0.04, transparent: true, opacity: 0.14, depthWrite: false, side: THREE.DoubleSide }),
   lamp: new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#fff8ec', emissiveIntensity: 2.6 }), ring: new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#bfeaff', emissiveIntensity: 1.4 }),
+  stage: std('#4d5262', 0.34), stageWall: std('#262c38', 0.85),
   accent: std('#5fd3a2', 0.6), accentCarpet: std('#5fd3a2', 1), steel: std('#b9c0c4', 0.3, { metalness: 0.9 }),
 };
 

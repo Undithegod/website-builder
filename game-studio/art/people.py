@@ -2,6 +2,7 @@
 
 Source data: MakeHuman base mesh, morph targets, skins, hair and clothes.
 Usage: python people.py <makehuman-data/package/public/data> <targets.npz> <out dir>
+Pass `player` as the last argument to build the standing, walking body of the visitor (player.bin).
 Only needed when you want different people; the results are checked in.
 """
 import json, os, random, struct, sys
@@ -9,6 +10,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 DATA, NPZ, OUT = sys.argv[1:4]
+PLAYER = sys.argv[4:] == ['player']
 COUNT = 48
 S = 0.1                       # decimetres -> metres
 TZ = np.load(NPZ)             # numeric arrays only, pickles stay disabled
@@ -56,6 +58,12 @@ DYN_PARENT = [-1, 0, 1, 2, 2, 1, 5, 6, 7, 7, 1, 10, 11, 12, 12]
 DYN_SRC = {'hips': 'root', 'chest': 'spine03', 'head': 'neck03',
            'armL': 'upperarm01.L', 'foreL': 'lowerarm01.L', 'handL': 'wrist.L', 'fingAL': 'finger2-1.L', 'fingBL': 'finger4-1.L',
            'armR': 'upperarm01.R', 'foreR': 'lowerarm01.R', 'handR': 'wrist.R', 'fingAR': 'finger2-1.R', 'fingBR': 'finger4-1.R'}
+
+if PLAYER:                    # the walking body also needs legs
+    for s in 'LR':
+        k = len(DYN)
+        DYN += [f'thigh{s}', f'shin{s}', f'foot{s}']; DYN_PARENT += [0, k, k + 1]
+        DYN_SRC |= {f'thigh{s}': f'upperleg01.{s}', f'shin{s}': f'lowerleg01.{s}', f'foot{s}': f'foot.{s}'}
 
 
 def clean(n): return n.replace('____head', '')
@@ -116,8 +124,8 @@ def pose(v, lean):
     G, P = {}, {}
     aim, roll = {}, {}
     for s, sx in (('L', 1), ('R', -1)):
-        for b in ('upperleg01', 'upperleg02'): aim[f'{b}.{s}'] = (f'upperleg01.{s}', f'lowerleg01.{s}', np.array([0.13 * sx, -0.07, 1]))
-        for b in ('lowerleg01', 'lowerleg02'): aim[f'{b}.{s}'] = (f'lowerleg01.{s}', f'foot.{s}', np.array([0.02 * sx, -1, 0.1]))
+        for b in ('upperleg01', 'upperleg02'): aim[f'{b}.{s}'] = (f'upperleg01.{s}', f'lowerleg01.{s}', np.array([0.03 * sx, -1, 0.02]) if PLAYER else np.array([0.13 * sx, -0.07, 1]))
+        for b in ('lowerleg01', 'lowerleg02'): aim[f'{b}.{s}'] = (f'lowerleg01.{s}', f'foot.{s}', np.array([0.01 * sx, -1, -0.04]) if PLAYER else np.array([0.02 * sx, -1, 0.1]))
     spine = rot_axis(np.array([1., 0, 0]), lean)
 
     def place(c):
@@ -147,6 +155,7 @@ def pose(v, lean):
                 hint = np.array([sx * 0.55, -1, -0.35]); hint -= d * (hint @ d); hint /= np.linalg.norm(hint)
                 el = sh + d * a + hint * h; wr = sh + d * L
                 pose.arm[s] = (el - sh, wr - el)
+                if PLAYER: pose.arm[s] = (np.array([sx * 0.2, -1, -0.08]), np.array([sx * 0.06, -1, 0.22]))
             if c in (f'upperarm01.{s}', f'upperarm02.{s}'):
                 R = rot_between(H[f'lowerarm01.{s}'] - H[f'upperarm01.{s}'], pose.arm[s][0])
             if c in (f'lowerarm01.{s}', f'lowerarm02.{s}'):
@@ -156,17 +165,17 @@ def pose(v, lean):
                 full = r @ up
                 palm = hand_down(H, s); cur = full @ palm
                 ax = pose.arm[s][1] / np.linalg.norm(pose.arm[s][1])
-                want = np.array([0, -1., 0]); want -= ax * (want @ ax); cur = cur - ax * (cur @ ax)
+                want = np.array([-sx * 1., 0, 0]) if PLAYER else np.array([0, -1., 0]); want -= ax * (want @ ax); cur = cur - ax * (cur @ ax)
                 ang = np.degrees(np.arctan2(np.cross(cur, want) @ ax, cur @ want))
                 R = rot_axis(ax, ang * (0.35 if c.startswith('lowerarm01') else 0.8)) @ full
                 if c.startswith('lowerarm02'): pose.hand[s] = rot_axis(ax, ang) @ full
             if c == f'wrist.{s}':
                 R = pose.hand[s]
                 mid = R @ (H[f'finger3-1.{s}'] - H[c])
-                R = rot_between(mid, np.array([-sx * 0.12, -0.10, 1.])) @ R
+                R = rot_between(mid, np.array([-sx * 0.05, -1, 0.25]) if PLAYER else np.array([-sx * 0.12, -0.10, 1.])) @ R
             if c.startswith('finger') and c.endswith('.' + s) and not c.startswith('finger1'):
                 k = int(c[8])
-                R = rot_axis(np.array([1., 0, 0]), (16, 26, 16)[k - 1]) @ R
+                R = rot_axis(np.array([0, 0, -sx * 1.]) if PLAYER else np.array([1., 0, 0]), (16, 26, 16)[k - 1]) @ R
         G[c] = R
     out = []
     for n in NAMES:
@@ -317,7 +326,7 @@ def build(i):
             p = pair(n.format(s))
             if p: target(v, p[x > 0], min(abs(x), 0.6))
 
-    lean = r.uniform(3, 10)
+    lean = 1 if PLAYER else r.uniform(3, 10)
     B, G, H, P = pose(v, lean)
     sit = skin(v, SI, SW, B)
     blinkv = v.copy()
@@ -330,6 +339,7 @@ def build(i):
     org = np.array([P['root'][0], FLOOR(P, v, H), P['root'][2]])
     outfit = (OUTFITS_F if female else OUTFITS_M)[r.randrange(3 if female else 6)]
     shoe = r.choice(['shoes01', 'shoes02', 'shoes04', 'shoes06'])
+    if PLAYER: outfit, shoe = 'male_casualsuit05', 'shoes06'
     hair = (HAIR_F if female else HAIR_M)[(i // 2 + r.randrange(2)) % (7 if female else 5)]
     haircol = '#8d8a86' if age > .6 else r.choice(DARK if race != 'caucasian' else HAIRCOL)
     band = 'old' if age > .6 else 'middleage' if age > .28 else 'young'
@@ -463,11 +473,12 @@ def write(i, parts, heads, org, meta):
     head = json.dumps(dict(parts=recs, bones=[dict(name=n, parent=p, at=[round(float(x), 5) for x in (h - org) * S])
                                              for n, p, h in zip(DYN, DYN_PARENT, heads)], **meta)).encode()
     head += b' ' * (-len(head) % 4)
-    with open(os.path.join(OUT, f'{i:02d}.bin'), 'wb') as f:
+    with open(os.path.join(OUT, ('player' if PLAYER else f'{i:02d}') + '.bin'), 'wb') as f:
         f.write(struct.pack('<I', len(head)) + head + bytes(blob))
 
 
 os.makedirs(os.path.join(OUT, 'tex'), exist_ok=True)
+if PLAYER: build(8); sys.exit()
 only = [int(x) for x in sys.argv[4:]] or range(COUNT)
 for i in only:
     build(i); print(i, os.path.getsize(os.path.join(OUT, f'{i:02d}.bin')) // 1024, 'KB', flush=True)

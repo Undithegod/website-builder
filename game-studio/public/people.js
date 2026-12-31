@@ -107,6 +107,16 @@ export async function person(i) {
   return { group, bone, blinkers, seat: head.seat, female: head.female, look: new THREE.Vector2(), next: Math.random() * 4, phase: Math.random() * 100, nod: 0 };
 }
 
+/** Walking, for the body built with legs. `step` is the walk phase, `k` how much of the walk to show. */
+export function walk(p, step, k = 1) {
+  const b = p.bone; const s = Math.sin(step);
+  for (const [side, d] of [['L', 1], ['R', -1]]) {
+    b[`thigh${side}`].rotation.x = -0.5 * s * d * k; b[`shin${side}`].rotation.x = (0.12 + 0.85 * Math.max(0, Math.cos(step) * d)) * k; b[`foot${side}`].rotation.x = 0.18 * s * d * k;
+    b[`arm${side}`].rotation.x = 0.42 * s * d * k; b[`fore${side}`].rotation.x = (-0.22 - 0.2 * Math.max(0, -s * d)) * k;
+  }
+  b.chest.rotation.set(0.04 * k, 0.09 * s * k, 0); b.head.rotation.y = -0.07 * s * k; p.group.position.y = -0.022 * Math.abs(s) * k;
+}
+
 const v = new THREE.Vector3();
 const clamp = THREE.MathUtils.clamp;
 /** Typing, breathing, blinking and glancing at whoever walks up. `eye` is the camera position. */

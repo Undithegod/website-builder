@@ -146,6 +146,22 @@ export async function exportBuilds(dir, engine, outDir) {
   return { ok: done.length > 0, done, failed };
 }
 
+const WEB_PRESET = 'Studio Web';
+/** A version that runs inside the office page, so the boss can step into it. */
+export async function webBuild(dir, outDir) {
+  if (!tools.godot) return { ok: false, out: 'Godot was not found. Run: npm run setup' };
+  const cfg = path.join(dir, 'export_presets.cfg'); const have = fs.existsSync(cfg) ? fs.readFileSync(cfg, 'utf8') : '';
+  if (!have.includes(`name="${WEB_PRESET}"`)) {
+    const n = Math.max(-1, ...[...have.matchAll(/^\[preset\.(\d+)\]/gm)].map((m) => Number(m[1]))) + 1;
+    fs.writeFileSync(cfg, `${have.trimEnd()}\n\n[preset.${n}]\n\nname="${WEB_PRESET}"\nplatform="Web"\nrunnable=false\nexport_filter="all_resources"\ninclude_filter="*.json"\nexclude_filter="captures/*,store/*,art/*,studio.mjs,*.md,lessons.json"\nscript_export_mode=2\n\n[preset.${n}.options]\n\nvariant/thread_support=false\nvram_texture_compression/for_desktop=true\nvram_texture_compression/for_mobile=false\nhtml/canvas_resize_policy=2\nhtml/focus_canvas_on_start=true\nprogressive_web_app/enabled=false\n`);
+  }
+  // build next to the old version and swap, so a failed build never takes away one that works
+  const tmp = `${outDir}.new`; fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true });
+  const r = await run(tools.godot, ['--headless', '--path', dir, '--export-release', WEB_PRESET, path.join(tmp, 'index.html')], { minutes: 10 });
+  if (!['index.html', 'index.pck', 'index.wasm'].every((f) => fs.existsSync(path.join(tmp, f)))) { fs.rmSync(tmp, { recursive: true, force: true }); return { ok: false, out: tail(r.out, 600) }; }
+  fs.rmSync(outDir, { recursive: true, force: true }); fs.renameSync(tmp, outDir); return { ok: true };
+}
+
 // ---------- Unreal ----------
 const ue = (win, mac) => path.join(tools.unreal || '', 'Engine', ...(WIN ? win : mac).split('/'));
 const editor = () => ue('Binaries/Win64/UnrealEditor-Cmd.exe', 'Binaries/Mac/UnrealEditor-Cmd');

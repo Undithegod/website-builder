@@ -1,7 +1,7 @@
 // The production line: every desk makes one game after another, and learns from each.
 import fs from 'node:fs';
 import path from 'node:path';
-import { HOME, config, tools, engineChoice, scaffold, check, shots, renderAssets, exportBuilds } from './engines.mjs';
+import { HOME, config, tools, engineChoice, scaffold, check, shots, renderAssets, exportBuilds, webBuild } from './engines.mjs';
 import { FLOORS, DESKS, STAGES, STAGE_ORDER } from './roster.mjs';
 import { runAgent } from './agent.mjs';
 
@@ -82,6 +82,26 @@ async function verify(g, stage) {
   return null;
 }
 
+// ---------- playable versions for the test studio ----------
+export const playDir = (id) => path.join(W, 'play', id);
+const building = new Map();
+/** Makes the version that opens inside the office. Never fails the job: the normal build can still be played. */
+function makeWeb(g) {
+  if (g.engine !== 'godot') return Promise.resolve();
+  if (!building.has(g.id)) building.set(g.id, webBuild(gameDir(g.id), playDir(g.id)).catch((e) => ({ ok: false, out: e.message })).then((r) => {
+    g.web = r.ok ? { at: Date.now() } : { ...g.web, error: String(r.out).slice(-600) }; save();
+  }).finally(() => building.delete(g.id)));
+  return building.get(g.id);
+}
+export async function prepare(id) {
+  const g = state.games[id]; if (!g) throw new Error('No such game.');
+  if (g.engine === 'godot' && !g.web?.at) {
+    if (g.running && !building.has(id)) throw new Error('The desk is changing this game right now. Try again when this step is done.');
+    await makeWeb(g);
+  }
+  return { web: g.web?.at || null, error: g.web?.at ? null : g.web?.error || null };
+}
+
 const COVER = { concept: [], art: ['assets.png'], build: ['desktop-3.png'], polish: ['desktop-4.png'], qa: ['desktop-5.png'], store: ['../store/capsule.png'] };
 function capture(g, stage) {
   for (const f of COVER[stage]) {
@@ -117,6 +137,7 @@ ${playbook(d.floor)}`;
         g.status = 'shelved'; learn(FLOORS[g.floor].id, 'lessons', [`"${g.title || d.lane}" was shelved at "${STAGES[stage].label}": ${g.error.split('\n').slice(0, 2).join(' ')}`]);
       }
     } else {
+      if (['build', 'polish', 'qa'].includes(stage)) { desk.activity = 'Making a version to play'; await makeWeb(g); }
       capture(g, stage); g.error = null; g.attempts = 0; g.history = [...(g.history || []), { stage, at: Date.now() }];
       const next = STAGE_ORDER[STAGE_ORDER.indexOf(stage) + 1];
       if (next) g.stage = next; else { desk.activity = 'Making the builds'; await deliver(g); }

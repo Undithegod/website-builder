@@ -23,6 +23,12 @@ On a Mac or Linux, run `./start-studio.sh`. For work around the clock, set the c
 
 **The agents start working as soon as the studio starts, and that uses your Claude plan or API credit.** Press Tab in the office to pause.
 
+## Test a game
+
+Every floor has a test studio at the end of the corridor (press T to go straight there). The wall-sized screen shows a game: press E, or just walk into it, and you step through into the game itself. L changes the game. F9 or the button at the top brings you back, and a finished game then asks for your verdict: approve, send back with notes, or reject.
+
+Games can be tried as soon as their "Gameplay code" step has passed. Inside the office you play a web version, which can look slightly simpler than the Windows build in `check/<genre>/<game>/build`, so play that one too before you ship. Unreal games, and games without a web version, open in their own window; close it to come back.
+
 ## Engines
 
 Blender makes the models. If Unreal Engine 5 is installed, games are made in Unreal; otherwise in Godot. Set `engine` in `config.json` to `unreal` or `godot` to force one. The Unreal path has not been tested on a real installation yet.

@@ -7,7 +7,7 @@ import path from 'node:path';
 const home = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-'));
 process.env.STUDIO_HOME = home; process.env.STUDIO_MAX = '1';
 process.env.STUDIO_CLAUDE = path.resolve(import.meta.dirname, 'fake-claude.mjs');
-const { state, tick, pick, review, blocked, activeCount } = await import('../studio/pipeline.mjs');
+const { state, tick, pick, review, blocked, activeCount, prepare, playDir } = await import('../studio/pipeline.mjs');
 const { tools, config } = await import('../studio/engines.mjs');
 const { DESKS, FLOORS } = await import('../studio/roster.mjs');
 const until = async (f, s) => { const end = Date.now() + s * 1000; while (!f()) { if (Date.now() > end) throw new Error('timed out'); await new Promise((r) => setTimeout(r, 200)); } };
@@ -38,6 +38,8 @@ test('one game goes from idea to the check folder, repairs a broken build and is
   const log = fs.readFileSync(path.join(home, 'prompts.log'), 'utf8');
   assert.match(log, /did not pass[\s\S]*main\.gd/, 'the script error reaches the second attempt'); assert.match(log, /Start small/, 'lessons reach later jobs');
   const dir = path.join(home, 'check', FLOORS[g.floor].name, `${g.title} (${g.id})`);
+  assert.ok(g.web?.at, `a version for the test studio: ${g.web?.error}`); for (const f of ['index.html', 'index.pck', 'index.wasm']) assert.ok(fs.existsSync(path.join(playDir(g.id), f)), f);
+  assert.equal((await prepare(g.id)).web, g.web.at);
   for (const f of ['ABOUT.txt', 'store/steam.md', 'screenshots/desktop-1.png', 'screenshots/phone-6.png']) assert.ok(fs.existsSync(path.join(dir, f)), f);
   console.log('builds', g.builds, g.buildErrors);
   review(g.id, 'approve', 'Great feel'); assert.ok(fs.existsSync(path.join(home, 'approved', FLOORS[g.floor].name, `${g.title} (${g.id})`, 'SHIP.md')));

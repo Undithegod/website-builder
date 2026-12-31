@@ -5,7 +5,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { Batch, M, cubicle, chair, plant } from '/furniture.js';
-import { person, animate } from '/people.js';
+import { person, animate, walk } from '/people.js';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -42,9 +42,9 @@ b.box(M.ceil, X1 - X0, 0.1, Z1 - Z0, 0, H + 0.05, 0, 0);
 for (let x = -10; x <= 10.1; x += 3.33) for (const z of [-5.4, -1.8, 1.8, 5.4]) { b.box(M.trim, 1.24, 0.02, 0.64, x, H - 0.004, z, 0); b.box(M.lamp, 1.16, 0.02, 0.56, x, H - 0.012, z, 0); }
 // outer walls: windows to the north, a lift to the west
 b.box(M.wall, X1 - X0, 0.75, 0.2, 0, 0.375, Z0 - 0.1, 0); b.box(M.wall, X1 - X0, 0.3, 0.2, 0, H - 0.15, Z0 - 0.1, 0); for (let x = X0; x <= X1 + 0.1; x += 2.4) b.box(M.frame, 0.09, 2, 0.16, x, 1.72, Z0 - 0.08, 0.006); b.box(M.white, X1 - X0, 0.04, 0.3, 0, 0.77, Z0 + 0.03, 0.01); b.box(M.glass, X1 - X0, 1.95, 0.01, 0, 1.72, Z0 - 0.1, 0);
-b.box(M.wall, X1 - X0, H, 0.2, 0, H / 2, Z1 + 0.1, 0); b.box(M.wall, 0.2, H, Z1 - Z0, X1 + 0.1, H / 2, 0, 0); b.box(M.wall, 0.2, H, 10.9, X0 - 0.1, H / 2, -2.55, 0); b.box(M.wall, 0.2, H, 2.9, X0 - 0.1, H / 2, 6.55, 0); b.box(M.wall, 0.2, H - 2.3, 2.3, X0 - 0.1, H - 0.35, 4.0, 0);
-for (const [w, d, x, z] of [[X1 - X0, 0.03, 0, Z1 - 0.015], [0.03, Z1 - Z0, X1 - 0.015, 0], [0.03, 10.9, X0 + 0.015, -2.55], [0.03, 2.9, X0 + 0.015, 6.55]]) b.box(M.trim, w, 0.11, d, x, 0.055, z, 0);
-solid(X0 - 1, Z0 - 1, X1 + 1, Z0 + 0.1); solid(X0 - 1, Z1 - 0.1, X1 + 1, Z1 + 1); solid(X1 - 0.1, Z0, X1 + 1, Z1); solid(X0 - 1, Z0, X0 + 0.1, Z1);
+b.box(M.wall, X1 - X0, H, 0.2, 0, H / 2, Z1 + 0.1, 0); b.box(M.wall, 0.2, H, 12.2, X1 + 0.1, H / 2, -1.9, 0); b.box(M.wall, 0.2, H, 1.8, X1 + 0.1, H / 2, 7.1, 0); b.box(M.wall, 0.2, H - 2.4, 2, X1 + 0.1, H - 0.3, 5.2, 0); b.box(M.wall, 0.2, H, 10.9, X0 - 0.1, H / 2, -2.55, 0); b.box(M.wall, 0.2, H, 2.9, X0 - 0.1, H / 2, 6.55, 0); b.box(M.wall, 0.2, H - 2.3, 2.3, X0 - 0.1, H - 0.35, 4.0, 0);
+for (const [w, d, x, z] of [[X1 - X0, 0.03, 0, Z1 - 0.015], [0.03, 12.2, X1 - 0.015, -1.9], [0.03, 1.8, X1 - 0.015, 7.1], [0.03, 10.9, X0 + 0.015, -2.55], [0.03, 2.9, X0 + 0.015, 6.55]]) b.box(M.trim, w, 0.11, d, x, 0.055, z, 0);
+solid(X0 - 1, Z0 - 1, X1 + 1, Z0 + 0.1); solid(X0 - 1, Z1 - 0.1, X1 + 1, Z1 + 1); solid(X1 - 0.1, Z0, X1 + 0.3, 4.2); solid(X1 - 0.1, 6.2, X1 + 0.3, Z1); solid(X0 - 1, Z0, X0 + 0.1, Z1);
 // lift
 b.box(M.steel, 0.05, 2.28, 1.12, X0 - 0.06, 1.14, 3.43, 0.004); b.box(M.steel, 0.05, 2.28, 1.12, X0 - 0.06, 1.14, 4.57, 0.004); for (const z of [2.82, 5.18]) b.box(M.frame, 0.12, 2.36, 0.08, X0, 1.18, z, 0.006); b.box(M.frame, 0.12, 0.08, 2.44, X0, 2.36, 4, 0.006); b.box(M.black, 0.03, 0.34, 0.14, X0 + 0.02, 1.25, 5.45, 0.006); for (const y of [1.2, 1.31]) b.cyl(M.ring, 0.022, 0.022, 0.012, X0 + 0.04, y, 5.45, 20, 0, 0, Math.PI / 2);
 // desks
@@ -58,6 +58,20 @@ const SEAT = []; for (let i = 0; i < 8; i++) { const s = i < 4 ? -1 : 1; const x
 // check room wall, lounge, plants
 b.box(M.wallDark, 6.9, H, 0.04, 8.5, H / 2, Z1 - 0.03, 0); b.box(M.chair, 2.2, 0.42, 0.8, 8.4, 0.21, 2.6, 0.08); b.box(M.chair, 2.2, 0.5, 0.2, 8.4, 0.58, 2.25, 0.08); solid(7.2, 2.1, 9.6, 3.05);
 plant(b, 5.6, 0, 7.3, 1.25, true); plant(b, 11.4, 0, 0.0, 1.25, true); plant(b, X0 + 0.6, 0, 6.6, 1.2, true); plant(b, 4.4, 0, -7.4, 1.1, true); solid(5.2, 6.9, 6, 8); solid(11, -0.4, 12, 0.4);
+// the test studio: a corridor to a dark room with one wall-sized screen that you step into
+const PORTAL = { x: 26.84, y: 2.56, z: 5.2, w: 8.6, h: 4.84 };
+{
+  const c0 = X1 + 0.2; const r0 = 16.5; const r1 = 27; const z0 = 0.2; const z1 = 10.2; const top = 5.3;
+  b.box(M.vinyl, r0 - X1 + 0.1, 0.1, 2.2, (X1 + r0) / 2, -0.05, 5.2, 0); b.box(M.ceil, r0 - c0, 0.1, 2.2, (c0 + r0) / 2, 2.75, 5.2, 0); for (const x of [13.4, 15.3]) b.box(M.lamp, 1.1, 0.02, 0.3, x, 2.695, 5.2, 0);
+  for (const z of [4.1, 6.3]) { b.box(M.wall, r0 - c0, 2.8, 0.2, (c0 + r0) / 2, 1.4, z, 0); const s = Math.sign(z - 5.2); b.box(M.trim, r0 - c0, 0.11, 0.03, (c0 + r0) / 2, 0.055, z - s * 0.115, 0); b.box(M.trim, r0 - c0, 0.05, 0.03, (c0 + r0) / 2, 2.5, z - s * 0.115, 0); solid(c0, z - 0.1, r0, z + 0.1); }
+  b.box(M.stage, r1 - r0, 0.1, z1 - z0, (r0 + r1) / 2, -0.05, 5.2, 0); b.box(M.stageWall, r1 - r0, 0.1, z1 - z0, (r0 + r1) / 2, top + 0.05, 5.2, 0);
+  for (const z of [z0 - 0.1, z1 + 0.1]) { b.box(M.stageWall, r1 - r0, top, 0.2, (r0 + r1) / 2, top / 2, z, 0); solid(r0, z - 0.1, r1, z + 0.1); }
+  b.box(M.stageWall, 0.2, top, 4, r0 + 0.1, top / 2, 2.2, 0); b.box(M.stageWall, 0.2, top, 4, r0 + 0.1, top / 2, 8.2, 0); b.box(M.stageWall, 0.2, top - 2.4, 2, r0 + 0.1, top / 2 + 1.2, 5.2, 0); solid(r0, z0, r0 + 0.2, 4.2); solid(r0, 6.2, r0 + 0.2, z1);
+  b.box(M.stageWall, 0.2, top, z1 - z0, r1 + 0.1, top / 2, 5.2, 0); solid(r1 - 0.35, z0, r1 + 1, z1);
+  // frame, and a speaker tower on each side
+  b.box(M.blackGloss, 0.14, 0.07, PORTAL.w + 0.3, PORTAL.x + 0.03, 0.07, 5.2, 0.01); b.box(M.blackGloss, 0.14, 0.1, PORTAL.w + 0.3, PORTAL.x + 0.03, 5.03, 5.2, 0.01);
+  for (const s of [-1, 1]) { const z = 5.2 + s * 4.55; b.box(M.black, 0.4, 4.9, 0.46, 26.75, 2.45, z, 0.02); for (const y of [0.7, 1.35, 3.6, 4.25]) { b.cyl(M.rubber, 0.16, 0.16, 0.02, 26.55, y, z, 28, 0, 0, Math.PI / 2); b.add(new THREE.TorusGeometry(0.17, 0.007, 8, 40), M.ring, 26.54, y, z, 0, Math.PI / 2); } }
+}
 const room = b.build(); scene.add(room);
 
 // ---------- the city outside, lower as you go up ----------
@@ -95,6 +109,22 @@ const posters = Array.from({ length: 6 }, (_, i) => { const p = surface(1.72, 0.
 const sign = surface(9, 1.7, 1536, 290); sign.m.position.set(-3.6, 1.75, Z1 - 0.02); sign.m.rotation.y = Math.PI;
 const liftSign = surface(0.7, 0.3, 280, 120, true); liftSign.m.position.set(X0 + 0.02, 2.58, 4); liftSign.m.rotation.y = Math.PI / 2;
 const checkSign = surface(2.2, 0.26, 880, 104); checkSign.m.position.set(8.4, 2.8, Z1 - 0.07); checkSign.m.rotation.y = Math.PI;
+
+const studioSign = surface(1.7, 0.34, 1020, 204); studioSign.m.position.set(X1 - 0.02, 2.62, 5.2); studioSign.m.rotation.y = -Math.PI / 2;
+const wall = surface(1, 1, 1280, 720, true); wall.m.removeFromParent();
+const portalMat = new THREE.ShaderMaterial({ uniforms: { map: { value: wall.t }, time: { value: 0 }, amount: { value: 0 }, at: { value: new THREE.Vector2(0.5, 0.3) }, tint: { value: new THREE.Color() } },
+  vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `uniform sampler2D map; uniform float time, amount; uniform vec2 at; uniform vec3 tint; varying vec2 vUv;
+    void main() {
+      vec2 k = vec2(1.777, 1.0); vec2 d = (vUv - at) * k; float r = length(d); vec2 n = r > 0.001 ? d / r : vec2(0.0);
+      float ring = sin(r * 34.0 - time * 9.0) * exp(-r * 2.6);
+      float edge = min(min(vUv.x, 1.0 - vUv.x) * 1.777, min(vUv.y, 1.0 - vUv.y)); float rim = exp(-edge * 26.0);
+      vec2 uv = vUv + n / k * ring * 0.045 * amount + vec2(sin(vUv.y * 24.0 + time * 1.7), cos(vUv.x * 30.0 + time * 1.3)) * (0.0009 + 0.010 * rim);
+      vec3 c = texture2D(map, clamp(uv, 0.002, 0.998)).rgb;
+      c += tint * (rim * (0.75 + 0.25 * sin(time * 2.0)) + max(ring, 0.0) * 0.55 * amount); gl_FragColor = vec4(c, 1.0);
+    }` });
+const portalMesh = new THREE.Mesh(new THREE.PlaneGeometry(PORTAL.w, PORTAL.h), portalMat); portalMesh.position.set(PORTAL.x - 0.05, PORTAL.y, PORTAL.z); portalMesh.rotation.y = -Math.PI / 2; scene.add(portalMesh);
+const portalLight = new THREE.PointLight('#ffffff', 26, 13, 1.6); portalLight.position.set(PORTAL.x - 1.7, 2.3, PORTAL.z); scene.add(portalLight);
 
 const deskInfo = (i) => S.desks[floor * S.perFloor + i];
 const gamesOf = (id) => S.games.filter((g) => g.desk === id);
@@ -139,10 +169,25 @@ function paint() {
     x = liftSign.g; x.fillStyle = '#0d1716'; x.fillRect(0, 0, 280, 120); x.fillStyle = color; x.textAlign = 'center'; x.font = font(92, 600); x.fillText(floor + 1, 140, 92); liftSign.t.needsUpdate = true;
     x = checkSign.g; x.fillStyle = '#2c3a40'; x.fillRect(0, 0, 880, 104); x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = font(56, 600); x.fillText('Ready for your check', 440, 72); checkSign.t.needsUpdate = true;
   }
+  if (studioSign.sig !== f.id) { studioSign.sig = f.id; const x = studioSign.g; x.fillStyle = '#17191c'; x.fillRect(0, 0, 1020, 204); x.fillStyle = color; x.fillRect(0, 0, 14, 204); x.fillStyle = '#fff'; x.font = font(92, 600); x.fillText('Test studio  →', 70, 134); studioSign.t.needsUpdate = true; }
+  portalMat.uniforms.tint.value.set(color); portalLight.color.set('#cfd4ff').lerp(new THREE.Color(color), 0.35); paintWall();
   $('floorName').textContent = `Floor ${floor + 1}: ${f.name}`;
   const all = S.games.filter((g) => g.status === 'check').length;
   $('status').textContent = [S.blocked || `${S.active} working now`, `${all} to check`, S.spend ? `$${S.spend.toFixed(2)} today` : ''].filter(Boolean).join('  ·  ');
 }
+
+// ---------- the test studio screen ----------
+let chosen = null; let slide = 0;
+const canPlay = (g) => ['check', 'approved', 'rejected'].includes(g.status) || !!g.web?.at;
+/** Games to test: this floor first, then the ones waiting for a verdict, newest first. */
+const playList = () => S.games.filter(canPlay).sort((a, b) => (b.status === 'check') - (a.status === 'check') || (b.floor === floor) - (a.floor === floor) || (b.finishedAt || b.web?.at || 0) - (a.finishedAt || a.web?.at || 0));
+const studioGame = () => { const l = playList(); return l.find((g) => g.id === chosen) || l[0]; };
+function paintWall() {
+  const g = studioGame(); const sig = `${g?.id}|${g?.finishedAt || g?.web?.at}|${slide}|${g ? '' : floor}`; if (wall.sig === sig) return; wall.sig = sig; const x = wall.g;
+  if (!g) { const f = x.createLinearGradient(0, 0, 0, 720); f.addColorStop(0, '#20304a'); f.addColorStop(1, '#0d1420'); x.fillStyle = f; x.fillRect(0, 0, 1280, 720); x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = font(56, 600); x.fillText('No game to play yet', 640, 340); x.fillStyle = '#b9c6dc'; x.font = font(30); x.fillText('The first one opens here as soon as it runs', 640, 400); x.textAlign = 'left'; wall.t.needsUpdate = true; return; }
+  image(`/game/${g.id}/captures/desktop-${slide % 6 + 1}.png?${g.finishedAt || g.web?.at}`, (img) => { if (wall.sig !== sig) return; cover(x, img, 0, 0, 1280, 720); wall.t.needsUpdate = true; });
+}
+setInterval(() => { if (pos.x > X1 && !trip) { slide++; paintWall(); } }, 4000);
 
 // ---------- people ----------
 const crews = new Map(); let crew = []; const invited = new Set();
@@ -193,6 +238,68 @@ function move(dt) {
   hands.position.set(Math.sin(bob) * 0.012 * Math.min(1, v), Math.abs(Math.cos(bob)) * -0.014 * Math.min(1, v) + Math.sin(performance.now() * 0.0013) * 0.003, 0);
 }
 
+// ---------- stepping into a game ----------
+let trip = null; let body = null; person('player').then((p) => { body = p; p.group.visible = false; p.group.rotation.y = Math.PI / 2; scene.add(p.group); });
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; const ease = (t) => t * t * (3 - 2 * t); const camA = new THREE.Vector3(); const camB = new THREE.Vector3(); const aim = new THREE.Vector3();
+const note = (t) => { $('gameNote').textContent = t; };
+function stepIn(g) {
+  if (trip || !g) return;
+  held.clear(); vel.set(0, 0); document.exitPointerLock?.(); hands.visible = false; $('prompt').hidden = true; $('cross').hidden = $('top').hidden = true; wall.sig = ''; paintWall();
+  const z = THREE.MathUtils.clamp(pos.z, PORTAL.z - 3.4, PORTAL.z + 3.4);
+  trip = { g, t: 0, x: pos.x, z0: pos.z, z, yaw, pitch, walk: Math.max(1.3, Math.min(2.4, (PORTAL.x - pos.x) / 2.6)), fly: 0, ready: false, own: false };
+  portalMat.uniforms.at.value.set((z - PORTAL.z) / PORTAL.w + 0.5, 0.24); $('game').hidden = false; $('game').className = ''; note(''); open_(trip);
+}
+/** Starts loading the game while you walk. */
+async function open_(me) {
+  const here = () => trip === me;
+  try {
+    const { web, error } = await api('/api/prepare', { game: me.g.id }); if (!here()) return;
+    if (web) {
+      const f = document.createElement('iframe'); f.allow = 'autoplay; fullscreen; gamepad'; f.title = me.g.title || 'Game';
+      // the other name for this computer: the browser then runs the game in a process of its own
+      f.src = `http://${location.hostname === 'localhost' ? '127.0.0.1' : 'localhost'}:${S.gamePort}/${me.g.id}/${web}/index.html`; me.frame = f; $('game').prepend(f); return;
+    }
+    await api('/api/play', { game: me.g.id }); if (!here()) return; me.own = me.ready = true; me.why = error;
+  } catch (e) { if (here()) { me.failed = e.message; note(`${me.g.title || 'This game'} did not open.\n${e.message}`); } }
+}
+addEventListener('message', (e) => {
+  if (!trip?.frame || e.source !== trip.frame.contentWindow) return; const { type, text } = e.data || {};
+  if (type === 'ready') trip.ready = true;
+  if (type === 'failed') { trip.failed = text; note(`${trip.g.title || 'This game'} did not start.\n${text}`); }
+  if (type === 'locked' || type === 'free') $('game').classList.toggle('locked', type === 'locked');
+  if (type === 'leave') stepOut();
+});
+function stepOut() {
+  if (!trip) return; const { g, frame: f, inside, failed } = trip; f?.remove(); trip = null; $('game').hidden = true; $('game').className = ''; if (body) body.group.visible = false;
+  hands.visible = true; $('cross').hidden = $('top').hidden = false; portalMat.uniforms.amount.value = 0; pos.set(PORTAL.x - 4.2, 1.62, PORTAL.z); yaw = -Math.PI / 2; pitch = 0.08; vel.set(0, 0);
+  clock.getDelta(); if (!window.__still) renderer.setAnimationLoop(frame);
+  const now = S.games.find((x) => x.id === g.id); if (inside && !failed && now?.status === 'check') checkGame(g.id); else lock();
+}
+$('leave').onclick = stepOut;
+function travel(dt) {
+  const me = trip; me.t += dt; const w = calm ? 1 : Math.min(1, me.t / me.walk); const back = ease(Math.min(1, me.t / 0.55)); const u = portalMat.uniforms;
+  const x = me.x + (PORTAL.x + 0.5 - me.x) * w; const z = me.z0 + (me.z - me.z0) * ease(w);
+  if (body) { body.group.visible = !calm && x < PORTAL.x + 0.42; walk(body, me.t * 7.4); body.group.position.x = x; body.group.position.z = z; }
+  if (w >= 1) me.fly = Math.min(me.ready ? 1 : 0.62, me.fly + dt / (me.ready ? 0.75 : 1.1));
+  // behind your own shoulders first, then through the surface after yourself
+  camA.set(me.x, 1.62, me.z0).lerp(camB.set(Math.max(X1 + 0.6, x - 2.5), 1.95, z + 0.75), back);
+  const f = ease(me.fly); camera.position.copy(camA).lerp(camB.set(PORTAL.x - 0.45, PORTAL.y, PORTAL.z), f);
+  aim.set(PORTAL.x, 1.62 + 0.1, me.z).lerp(camB.set(PORTAL.x + 6, PORTAL.y, PORTAL.z), f); camera.lookAt(aim);
+  u.amount.value += ((x > PORTAL.x - 0.7 ? 1.2 : 0.15) - u.amount.value) * (1 - Math.exp(-dt * 6)); if (me.fly > 0.3) u.at.value.lerp(new THREE.Vector2(0.5, 0.5), 1 - Math.exp(-dt * 3));
+  if (me.fly >= 0.62 && !me.ready && !me.failed) note(`Opening ${me.g.title || 'the game'}…`);
+  if (me.fly >= 1 && !me.inside) {
+    me.inside = true; $('game').classList.add('in');
+    if (me.own) note(`${me.g.title} is open in its own window. If you do not see it, press Alt+Tab. Close the game to come back.${me.why ? '\n(It could not open in here, so this is the normal build.)' : ''}`); else { note(''); me.frame.focus(); }
+    setTimeout(() => { if (trip === me) renderer.setAnimationLoop(null); }, 900); // the game gets the whole graphics card
+  }
+}
+async function toStudio(id) { if (riding || trip) return; if (id) chosen = id; riding = true; $('fade').classList.add('on'); await wait(380); pos.set(PORTAL.x - 6.2, 1.62, PORTAL.z); yaw = -Math.PI / 2; pitch = 0.1; paintWall(); $('fade').classList.remove('on'); riding = false; }
+function changeGame() {
+  const l = playList(); const now = studioGame()?.id;
+  openSheet(`<h1>Which game?</h1>${l.length ? `<table><tbody>${l.map((g) => `<tr><td><b>${esc(g.title || 'Untitled')}</b><br><span class="dim">${esc(g.hook)}</span></td><td>${esc(S.floors[g.floor].name)}</td><td>${esc({ making: 'Still being made', check: 'Waiting for your check', approved: 'Approved', rejected: 'Rejected', shelved: 'Shelved' }[g.status])}</td><td class="a"><button data-pick="${g.id}" ${g.id === now ? 'disabled' : ''}>${g.id === now ? 'On the screen' : 'Put on the screen'}</button></td></tr>`).join('')}</tbody></table>` : '<p class="dim">No game runs yet. The first one appears here after its "Gameplay code" step.</p>'}<div class="row"><button data-close>Back to the studio</button></div>`);
+  card.querySelectorAll('[data-pick]').forEach((x) => { x.onclick = () => { chosen = x.dataset.pick; closeSheet(); paintWall(); }; });
+}
+
 // ---------- what you are looking at ----------
 let target = null; const dir = new THREE.Vector3(); const to = new THREE.Vector3();
 function look() {
@@ -201,11 +308,13 @@ function look() {
   crew.forEach((p, i) => { const d = DESK[i]; if (p.where === 'desk') { test(d.x, 1.15, d.z + 1.1, 2.7, { type: 'desk', i }); test(d.x, 1.1, d.z + 0.25, 2.6, { type: 'desk', i }); } });
   if (invited.size) test(MEET.x, 1, MEET.z, 3.6, { type: 'meeting' });
   posters.forEach((p) => p.game && test(p.x, p.m.position.y, Z1, 3.4, { type: 'game', id: p.game })); test(X0, 1.3, 4, 2.6, { type: 'lift' });
+  if (pos.x > 17 && dir.x > 0.45) best = { type: 'portal' };
   target = best; const box = $('prompt'); if (!best || open || riding || !started) { box.hidden = true; return; }
   let who; let keys;
   if (best.type === 'desk') { const d = deskInfo(best.i); who = `${d.name} / ${d.lane}  ·  ${statusOf(d, currentGame(d.id))}`; keys = [['E', 'Inspect'], ['F', 'Talk'], ['C', 'Invite to meeting']]; }
   if (best.type === 'meeting') { who = `Meeting with ${[...invited].map((i) => S.desks[i].name).join(', ')}`; keys = [['F', 'Talk to everyone'], ['C', 'End the meeting']]; }
   if (best.type === 'game') { const g = S.games.find((x) => x.id === best.id); who = g.title; keys = [['E', 'Check this game']]; }
+  if (best.type === 'portal') { const g = studioGame(); who = g ? g.title || 'Untitled' : 'No game to play yet'; keys = g ? [['E', 'Step in and play'], ['L', 'Change game']] : [['L', 'All games']]; }
   if (best.type === 'lift') { who = 'Lift'; keys = [['1 to 6', 'Choose a floor']]; }
   box.hidden = false; if (box.dataset.sig !== who) { box.dataset.sig = who; $('who').textContent = who; $('keys').innerHTML = keys.map(([k, t]) => `<kbd>${k}</kbd>${t}`).join(''); }
 }
@@ -251,9 +360,9 @@ function inspect(i) {
 function checkGame(id) {
   const g = S.games.find((x) => x.id === id); if (!g) return; const shots = ['desktop', 'phone'].flatMap((k) => [1, 2, 3, 4, 5, 6].map((n) => ({ url: `/game/${id}/captures/${k}-${n}.png?${g.finishedAt}`, label: `${k === 'phone' ? 'Phone' : 'Desktop'} ${n}` })));
   const act = async (verdict) => { const notes = card.querySelector('textarea').value; card.querySelectorAll('button').forEach((x) => { x.disabled = true; }); try { await api('/api/review', { game: id, verdict, notes }); await refresh(); closeSheet(); say(`<p>${esc({ approve: `${g.title} is in the approved folder, with a shipping checklist.`, reject: `${g.title} is rejected. The floor will learn from your note.`, fix: `${g.title} goes back to ${S.desks[g.desk].name}.` }[verdict])}</p>`); } catch (e) { card.querySelectorAll('button').forEach((x) => { x.disabled = false; }); card.querySelector('#msg').textContent = e.message; } };
-  browse(shots, `<h1>${esc(g.title)}</h1><p class="dim">${esc(S.desks[g.desk].name)}, floor ${g.floor + 1}, ${esc(S.floors[g.floor].name)}</p><p>${esc(g.hook)}</p><p class="dim">Builds: ${esc(g.builds?.join(', ') || 'none, it runs from the project')}</p>${g.buildErrors?.length ? `<div class="err">${esc(g.buildErrors.join('\n'))}</div>` : ''}<p><button id="play" class="main">Play it</button></p>`,
+  browse(shots, `<h1>${esc(g.title)}</h1><p class="dim">${esc(S.desks[g.desk].name)}, floor ${g.floor + 1}, ${esc(S.floors[g.floor].name)}</p><p>${esc(g.hook)}</p><p class="dim">Builds: ${esc(g.builds?.join(', ') || 'none, it runs from the project')}</p>${g.buildErrors?.length ? `<div class="err">${esc(g.buildErrors.join('\n'))}</div>` : ''}<p><button id="play" class="main">Play it in the test studio</button></p>`,
     `<label for="notes">Your notes. The floor learns from them.</label><textarea id="notes"></textarea><p id="msg" role="alert"></p><div class="row"><button class="main" data-v="approve">Approve</button><button data-v="fix">Send back with notes</button><button data-v="reject">Reject</button><button class="push" data-close>Later</button></div>`,
-    () => { card.querySelectorAll('[data-v]').forEach((x) => { x.onclick = () => act(x.dataset.v); }); card.querySelector('#play').onclick = () => api('/api/play', { game: id }).catch((e) => { card.querySelector('#msg').textContent = e.message; }); }, 0);
+    () => { card.querySelectorAll('[data-v]').forEach((x) => { x.onclick = () => act(x.dataset.v); }); card.querySelector('#play').onclick = () => { closeSheet(); toStudio(id); }; }, 0);
 }
 function talkTo(ids) {
   const names = ids.map((i) => S.desks[i].name).join(', ');
@@ -271,24 +380,28 @@ function directory() {
 }
 addEventListener('keydown', (e) => {
   if (!started) return;
+  if (trip) { if (e.code === 'F9' || (e.code === 'Escape' && !trip.inside) || (e.code === 'Escape' && trip.own)) { e.preventDefault(); stepOut(); } return; }
   if (open) { if (e.code === 'Escape') return closeSheet(); if (!/TEXTAREA|INPUT/.test(e.target.tagName)) onKey?.(e); return; }
   if (e.code === 'Tab') { e.preventDefault(); return directory(); }
   held.add(e.code); if (e.repeat || riding) return;
   if (/^Digit[1-9]$/.test(e.code)) return void ride(Number(e.code[5]) - 1);
+  if (e.code === 'KeyT') return void toStudio();
   if (!target) return; const id = target.type === 'desk' ? floor * S.perFloor + target.i : null;
-  if (e.code === 'KeyE') { if (target.type === 'desk') inspect(target.i); if (target.type === 'game') checkGame(target.id); }
+  if (e.code === 'KeyE') { if (target.type === 'desk') inspect(target.i); if (target.type === 'game') checkGame(target.id); if (target.type === 'portal') stepIn(studioGame()); }
+  if (e.code === 'KeyL' && target.type === 'portal') changeGame();
   if (e.code === 'KeyF') { e.preventDefault(); if (target.type === 'desk') talkTo([id]); if (target.type === 'meeting') talkTo([...invited]); }
   if (e.code === 'KeyC') { if (target.type === 'desk') { invited.add(id); seatCrew(); say(`<p>${esc(S.desks[id].name)} is on the way to the meeting room.</p>`, 3000); } if (target.type === 'meeting') { invited.clear(); seatCrew(); } }
 });
 addEventListener('keyup', (e) => held.delete(e.code)); addEventListener('blur', () => held.clear());
 
 // ---------- run ----------
-async function refresh() { try { S = await api('/api/state'); paint(); } catch { $('status').textContent = 'The studio is not running. Start it again on this computer.'; } }
+async function refresh() { try { const was = S.playing; S = await api('/api/state'); paint(); if (trip?.own && was === trip.g.id && !S.playing) stepOut(); } catch { $('status').textContent = 'The studio is not running. Start it again on this computer.'; } }
 setInterval(refresh, 2500);
 let started = false; let slow = 0; let frames = 0;
 const clock = new THREE.Clock();
-function frame() {
-  const raw = clock.getDelta(); const dt = Math.min(raw, 0.05); const t = clock.elapsedTime; move(dt); look();
+function frame(_, force) {
+  const raw = clock.getDelta(); const dt = force || Math.min(raw, 0.05); const t = clock.elapsedTime; portalMat.uniforms.time.value = t;
+  if (trip) travel(dt); else { move(dt); look(); if (started && !open && !riding && pos.x > PORTAL.x - 0.85 && Math.abs(pos.z - PORTAL.z) < PORTAL.w / 2 && held.size) stepIn(studioGame()); }
   crew.forEach((p, i) => animate(p, t, dt, { typing: p.where === 'desk' && deskInfo(i).busy, eye: camera.position, talk: p.talk }));
   composer.render();
   // step the quality down on slower computers
@@ -297,4 +410,4 @@ function frame() {
 await show(floor); renderer.setAnimationLoop(frame);
 $('startLine').textContent = S.blocked ? `The desks are not working yet: ${S.blocked}.` : `${S.desks.length} people on ${S.floors.length} floors, making games around the clock.`;
 $('enter').disabled = false; $('enter').focus(); $('enter').onclick = () => { $('start').hidden = true; started = true; lock(); };
-window.office = { still: (n = 2) => { renderer.setAnimationLoop(null); started = true; $('start').hidden = true; for (let i = 0; i < n; i++) frame(); }, go: (x, z, y, p = 0) => { pos.set(x, 1.62, z); yaw = y; pitch = p; }, inspect, directory, checkGame, invite: (l) => { l.forEach((i) => invited.add(i)); seatCrew(); }, ride };
+window.office = { still: (n = 2, dt) => { window.__still = 1; renderer.setAnimationLoop(null); started = true; $('start').hidden = true; for (let i = 0; i < n; i++) frame(0, dt); }, go: (x, z, y, p = 0) => { pos.set(x, 1.62, z); yaw = y; pitch = p; }, inspect, directory, checkGame, invite: (l) => { l.forEach((i) => invited.add(i)); seatCrew(); }, ride, stepIn: () => stepIn(studioGame()), stepOut, changeGame, trip: () => trip };

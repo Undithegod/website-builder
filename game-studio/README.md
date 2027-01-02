@@ -24,7 +24,11 @@ On a Mac or Linux, run `./start-studio.sh`. For work around the clock, set the c
 
 **The agents start working as soon as the studio starts, and that uses your Claude plan or API credit.** Press Tab in the office to pause.
 
-## Which floors work
+## Who works
+
+**The team** is a list of desks that all work at the same time. It starts with three shooter desks, ice hockey and baseball. Walk up to a desk and press G to add or remove it. A bigger team uses your Claude limit faster. Games of desks that are not on the team wait, unless you sent them back with notes. While there is a team, `maxAgents` and the floor switches are not used.
+
+Without a team, the floors take turns:
 
 Floors 5, 6 and 7 are on to begin with, all 8 desks on each; the desks take turns when `maxAgents` is lower. Press Tab in the office to turn a floor on or off. A floor that is off starts no new games, but finishes the ones it has started.
 

@@ -130,7 +130,7 @@ const deskInfo = (i) => S.desks[floor * S.perFloor + i];
 const gamesOf = (id) => S.games.filter((g) => g.desk === id);
 const currentGame = (id) => { const l = gamesOf(id); return l.filter((g) => g.status === 'making').at(-1) || l.at(-1); };
 const lastShot = (id) => { for (const g of gamesOf(id).reverse()) if (g.captures?.length) return { g, c: g.captures.at(-1) }; return null; };
-const statusOf = (d, g) => (d.busy ? d.activity || 'Working' : !g ? (S.off.includes(d.floor) ? 'This floor is off' : 'Not started yet') : g.status === 'making' ? (g.error ? 'Will try again' : 'Next step is queued') : { check: 'Waiting for your check', approved: 'Approved', rejected: 'Rejected', shelved: 'Shelved' }[g.status]);
+const statusOf = (d, g) => (d.busy ? d.activity || 'Working' : !g ? (S.team.length ? (S.team.includes(d.id) ? 'Starting soon' : 'Not on the team') : S.off.includes(d.floor) ? 'This floor is off' : 'Not started yet') : g.status === 'making' && S.team.length && !S.team.includes(d.id) && !g.fix ? 'Waiting: not on the team' : g.status === 'making' ? (g.error ? 'Will try again' : 'Next step is queued') : { check: 'Waiting for your check', approved: 'Approved', rejected: 'Rejected', shelved: 'Shelved' }[g.status]);
 
 function paint() {
   const f = S.floors[floor]; const color = f.color;
@@ -311,12 +311,12 @@ function look() {
   if (pos.x > 17 && dir.x > 0.45) best = { type: 'portal' };
   target = best; const box = $('prompt'); if (!best || open || riding || !started) { box.hidden = true; return; }
   let who; let keys;
-  if (best.type === 'desk') { const d = deskInfo(best.i); who = `${d.name} / ${d.lane}  ·  ${statusOf(d, currentGame(d.id))}`; keys = [['E', 'Inspect'], ['F', 'Talk'], ['C', 'Invite to meeting']]; }
+  if (best.type === 'desk') { const d = deskInfo(best.i); who = `${d.name} / ${d.lane}  ·  ${statusOf(d, currentGame(d.id))}`; keys = [['E', 'Inspect'], ['F', 'Talk'], ['C', 'Invite to meeting'], ['G', S.team.includes(d.id) ? 'Take off the team' : 'Put on the team']]; }
   if (best.type === 'meeting') { who = `Meeting with ${[...invited].map((i) => S.desks[i].name).join(', ')}`; keys = [['F', 'Talk to everyone'], ['C', 'End the meeting']]; }
   if (best.type === 'game') { const g = S.games.find((x) => x.id === best.id); who = g.title; keys = [['E', 'Check this game']]; }
   if (best.type === 'portal') { const g = studioGame(); who = g ? g.title || 'Untitled' : 'No game to play yet'; keys = g ? [['E', 'Step in and play'], ['L', 'Change game']] : [['L', 'All games']]; }
   if (best.type === 'lift') { who = 'Lift'; keys = [[`1 to ${S.floors.length}`, 'Choose a floor']]; }
-  box.hidden = false; if (box.dataset.sig !== who) { box.dataset.sig = who; $('who').textContent = who; $('keys').innerHTML = keys.map(([k, t]) => `<kbd>${k}</kbd>${t}`).join(''); }
+  box.hidden = false; if (box.dataset.sig !== who + keys.flat()) { box.dataset.sig = who + keys.flat(); $('who').textContent = who; $('keys').innerHTML = keys.map(([k, t]) => `<kbd>${k}</kbd>${t}`).join(''); }
 }
 
 // ---------- the lift ----------
@@ -373,10 +373,12 @@ function talkTo(ids) {
 function directory() {
   const c = (f, s) => S.games.filter((g) => g.floor === f && g.status === s).length; const waiting = S.games.filter((g) => g.status === 'check');
   openSheet(`<div class="row"><h1>The building</h1><button class="push" id="pause">${S.paused ? 'Start working again' : 'Pause the studio'}</button></div><p class="dim">${esc(S.blocked || `${S.active} of ${S.max} slots are working`)}. Engine: ${esc(S.engine)}.</p>
+  ${S.team.length ? `<div class="row" style="margin-bottom:12px"><p style="margin:0"><b>Team:</b> ${S.team.map((i) => `${esc(S.desks[i].name)} (${esc(S.desks[i].lane)})`).join(', ')}</p><button class="push" id="noTeam">Dissolve the team</button></div><p class="dim">Only the team works. Without a team, the floors that are on take turns.</p>` : ''}
   <table><thead><tr><th>Floor</th><th class="n">In progress</th><th class="n">To check</th><th class="n">Approved</th><th class="n">Rejected</th><th class="n">Shelved</th><th>New games</th><th></th></tr></thead><tbody>${S.floors.map((f, i) => `<tr><td><span class="dot" style="background:${f.color}"></span>${i + 1}. ${esc(f.name)}</td>${['making', 'check', 'approved', 'rejected', 'shelved'].map((s) => `<td class="n">${c(i, s)}</td>`).join('')}<td><button data-floor="${i}" aria-pressed="${!S.off.includes(i)}" aria-label="New games on floor ${i + 1}">${S.off.includes(i) ? 'Off' : 'On'}</button></td><td class="a"><button data-ride="${i}" ${i === floor ? 'disabled' : ''}>${i === floor ? 'You are here' : 'Go'}</button></td></tr>`).join('')}</tbody></table><p id="msg" role="alert"></p>
   <h2>Ready for your check</h2>${waiting.length ? `<table><tbody>${waiting.map((g) => `<tr><td><b>${esc(g.title)}</b><br><span class="dim">${esc(g.hook)}</span></td><td>${esc(S.floors[g.floor].name)}</td><td class="a"><button data-check="${g.id}">Check</button></td></tr>`).join('')}</tbody></table>` : '<p class="dim">Nothing yet. Finished games appear here and on the wall of their floor.</p>'}<div class="row"><button data-close>Back to the office</button></div>`, (e) => { if (e.code === 'Tab') { e.preventDefault(); closeSheet(); } });
   card.querySelectorAll('[data-ride]').forEach((x) => { x.onclick = () => { closeSheet(); ride(Number(x.dataset.ride)); }; }); card.querySelectorAll('[data-check]').forEach((x) => { x.onclick = () => checkGame(x.dataset.check); });
   card.querySelectorAll('[data-floor]').forEach((x) => { x.onclick = async () => { const i = Number(x.dataset.floor); try { await api('/api/floor', { floor: i, on: S.off.includes(i) }); await refresh(); directory(); } catch (e) { $('msg').textContent = e.message; } }; });
+  if ($('noTeam')) $('noTeam').onclick = async () => { await api('/api/team', { desk: null }); await refresh(); directory(); };
   $('pause').onclick = async () => { await api('/api/pause', { paused: !S.paused }); await refresh(); directory(); };
 }
 addEventListener('keydown', (e) => {
@@ -391,6 +393,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyE') { if (target.type === 'desk') inspect(target.i); if (target.type === 'game') checkGame(target.id); if (target.type === 'portal') stepIn(studioGame()); }
   if (e.code === 'KeyL' && target.type === 'portal') changeGame();
   if (e.code === 'KeyF') { e.preventDefault(); if (target.type === 'desk') talkTo([id]); if (target.type === 'meeting') talkTo([...invited]); }
+  if (e.code === 'KeyG' && target.type === 'desk') { const on = !S.team.includes(id); api('/api/team', { desk: id, on }).then(refresh).then(() => say(`<p>${esc(S.desks[id].name)} is ${on ? 'on' : 'off'} the team. ${S.team.length ? `${S.team.length} desk${S.team.length === 1 ? ' works' : 's work'} at the same time.` : 'The team is empty, so the floors that are on take turns.'}</p>`, 5000), (x) => say(`<p>${esc(x.message)}</p>`)); }
   if (e.code === 'KeyC') { if (target.type === 'desk') { invited.add(id); seatCrew(); say(`<p>${esc(S.desks[id].name)} is on the way to the meeting room.</p>`, 3000); } if (target.type === 'meeting') { invited.clear(); seatCrew(); } }
 });
 addEventListener('keyup', (e) => held.delete(e.code)); addEventListener('blur', () => held.clear());

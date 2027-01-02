@@ -12,6 +12,12 @@ for (const d of [GAMES, BOOK, 'check', 'approved', 'rejected'].map((x) => path.r
 export const state = { games: {}, desks: {}, paused: false, spend: {}, limitUntil: 0, count: 0, last: {}, off: [0, 1, 2, 3] }; // off: floors that start no new games
 if (fs.existsSync(STATE)) Object.assign(state, JSON.parse(fs.readFileSync(STATE, 'utf8')));
 for (const d of DESKS) state.desks[d.id] = { notes: [], ...state.desks[d.id], activity: '', busy: false };
+// The team: when it has members, exactly these desks work, all at the same time.
+// It starts as three shooter desks (the ones with a game under way first), ice hockey and baseball.
+if (!state.team) {
+  const fps = DESKS.filter((d) => FLOORS[d.floor].id === 'fps'); const going = (d) => Object.values(state.games).some((g) => g.desk === d.id && g.status === 'making');
+  state.team = [...fps.sort((a, b) => going(b) - going(a) || a.id - b.id).slice(0, 3), ...DESKS.filter((d) => ['Ice hockey', 'Baseball and home runs'].includes(d.lane))].map((d) => d.id);
+}
 for (const g of Object.values(state.games)) if (g.running) g.running = false; // the studio was restarted mid-job
 
 export function save() {
@@ -214,16 +220,23 @@ export function setFloor(floor, on) {
   if (off.length >= FLOORS.length) throw new Error('One floor has to stay on. Pause the studio to stop everything.');
   state.off = off; save();
 }
+export const slots = () => state.team.length || config.maxAgents;
+export function setTeam(desk, on) {
+  if (desk === null) state.team = [];
+  else { if (!DESKS[desk]) throw new Error('No such desk.'); state.team = state.team.filter((d) => d !== desk); if (on) state.team.push(desk); }
+  save();
+}
 /** Finish started games before new ones; among equals, the floor that has waited longest goes first. */
 export function pick() {
-  const making = Object.values(state.games).filter((g) => g.status === 'making');
-  const ready = making.filter((g) => !g.running && !state.desks[g.desk].busy)
+  const making = Object.values(state.games).filter((g) => g.status === 'making'); const team = state.team;
+  // without a place on the team a game waits, unless the boss sent it back
+  const ready = making.filter((g) => (!team.length || team.includes(g.desk) || g.fix) && !g.running && !state.desks[g.desk].busy)
     .sort((a, b) => (!!b.fix - !!a.fix) || STAGE_ORDER.indexOf(b.stage) - STAGE_ORDER.indexOf(a.stage) || a.createdAt - b.createdAt);
   if (ready[0]) return ready[0];
   const taken = new Set(making.map((g) => g.desk)); const all = Object.values(state.games);
   const load = (f) => all.filter((g) => g.floor === f && g.status === 'making').length;
   const made = (k, v) => all.filter((g) => g[k] === v).length;
-  const free = DESKS.filter((d) => !state.off.includes(d.floor) && !taken.has(d.id) && !state.desks[d.id].busy)
+  const free = DESKS.filter((d) => (team.length ? team.includes(d.id) : !state.off.includes(d.floor)) && !taken.has(d.id) && !state.desks[d.id].busy)
     .sort((a, b) => load(a.floor) - load(b.floor) || made('floor', a.floor) - made('floor', b.floor) || made('desk', a.id) - made('desk', b.id) || a.id - b.id);
   return free[0] ? newGame(free[0].id) : null;
 }
@@ -238,7 +251,7 @@ export function blocked() {
 }
 let active = 0;
 export function tick() {
-  while (active < config.maxAgents && !blocked()) {
+  while (active < slots() && !blocked()) {
     const g = pick(); if (!g) break;
     active++;
     work(g).catch((e) => { g.running = false; state.desks[g.desk].busy = false; g.error = e.message; g.attempts = (g.attempts || 0) + 1; if (g.attempts >= config.maxAttempts) g.status = 'shelved'; save(); })

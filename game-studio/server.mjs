@@ -5,7 +5,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { ROOT, config, tools, engineChoice } from './studio/engines.mjs';
 import { FLOORS, DESKS, STAGES, STAGE_ORDER, PER_FLOOR } from './studio/roster.mjs';
-import { state, save, tick, blocked, activeCount, review, talk, gameDir, shelf, prepare, playDir, setFloor } from './studio/pipeline.mjs';
+import { state, save, tick, blocked, activeCount, review, talk, gameDir, shelf, prepare, playDir, setFloor, setTeam, slots } from './studio/pipeline.mjs';
 import { stopAll } from './studio/agent.mjs';
 
 const PORT = Number(process.env.STUDIO_PORT || config.port);
@@ -18,8 +18,8 @@ function view() {
   const day = new Date().toISOString().slice(0, 10);
   return { floors: FLOORS.map(({ id, name, color }) => ({ id, name, color })), perFloor: PER_FLOOR, stages: STAGES, order: STAGE_ORDER,
     desks: DESKS.map((d) => ({ ...d, busy: state.desks[d.id].busy, activity: state.desks[d.id].activity })),
-    games: Object.values(state.games).map(publicGame), paused: state.paused, blocked: blocked(), active: activeCount(), max: config.maxAgents,
-    spend: state.spend[day] || 0, engine: engineChoice(), gamePort: GAME_PORT, playing, off: state.off };
+    games: Object.values(state.games).map(publicGame), paused: state.paused, blocked: blocked(), active: activeCount(), max: slots(),
+    spend: state.spend[day] || 0, engine: engineChoice(), gamePort: GAME_PORT, playing, off: state.off, team: state.team };
 }
 const send = (res, code, body, type = 'application/json') => { res.writeHead(code, { 'content-type': type, 'cache-control': type.startsWith('image') || type.endsWith('octet-stream') ? 'max-age=3600' : 'no-store' }); res.end(type === 'application/json' ? JSON.stringify(body) : body); };
 function file(res, base, rel) {
@@ -44,6 +44,7 @@ const POST = {
   '/api/play': async (b) => { play(b.game); return {}; },
   '/api/prepare': async (b) => prepare(b.game),
   '/api/floor': async (b) => { setFloor(b.floor, !!b.on); tick(); return {}; },
+  '/api/team': async (b) => { setTeam(b.desk, !!b.on); tick(); return {}; },
   '/api/pause': async (b) => { state.paused = !!b.paused; save(); tick(); return {}; },
 };
 

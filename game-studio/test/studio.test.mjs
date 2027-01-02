@@ -7,7 +7,7 @@ import path from 'node:path';
 const home = fs.mkdtempSync(path.join(os.tmpdir(), 'studio-'));
 process.env.STUDIO_HOME = home; process.env.STUDIO_MAX = '1';
 process.env.STUDIO_CLAUDE = path.resolve(import.meta.dirname, 'fake-claude.mjs');
-const { state, tick, pick, review, blocked, activeCount, setFloor, prepare, playDir } = await import('../studio/pipeline.mjs');
+const { state, tick, pick, review, blocked, activeCount, setFloor, setTeam, slots, prepare, playDir } = await import('../studio/pipeline.mjs');
 const { tools, config } = await import('../studio/engines.mjs');
 const { DESKS, FLOORS } = await import('../studio/roster.mjs');
 const until = async (f, s) => { const end = Date.now() + s * 1000; while (!f()) { if (Date.now() > end) throw new Error('timed out'); await new Promise((r) => setTimeout(r, 200)); } };
@@ -16,6 +16,16 @@ test('56 desks, 7 floors, every lane is different', () => {
   assert.equal(DESKS.length, 56); assert.equal(FLOORS.length, 7);
   assert.equal(new Set(DESKS.map((d) => d.lane)).size, 56); assert.equal(new Set(DESKS.map((d) => d.name)).size, 56);
   for (const d of DESKS) assert.ok(fs.existsSync(path.resolve(import.meta.dirname, `../public/people/${String(d.id).padStart(2, '0')}.bin`)), d.name);
+});
+
+test('only the team works, all at once, and other games wait unless they were sent back', () => {
+  assert.deepEqual(state.team.map((i) => FLOORS[DESKS[i].floor].id), ['fps', 'fps', 'fps', 'sports', 'sports']); assert.equal(slots(), 5);
+  state.games.old = { id: 'old', desk: 0, floor: 0, status: 'making', stage: 'qa', createdAt: 0 };
+  const got = Array.from({ length: 5 }, () => { const g = pick(); g.running = true; return g; });
+  assert.deepEqual(got.map((g) => g.desk).sort((a, b) => a - b), [...state.team].sort((a, b) => a - b)); assert.equal(pick(), null);
+  state.games.old.fix = 'Bigger buttons'; assert.equal(pick().id, 'old');
+  setTeam(state.team[0], false); assert.equal(slots(), 4); setTeam(null); assert.equal(slots(), config.maxAgents);
+  for (const id of Object.keys(state.games)) delete state.games[id];
 });
 
 test('only the floors that are on start new games, and all their desks take turns', () => {

@@ -10,6 +10,7 @@ A walkable 3D office building where every desk is an AI agent that makes games a
 | 4 | Dice and board |
 | 5 | Factory and idle |
 | 6 | Action roguelites |
+| 7 | Sports |
 
 Each floor has 8 desks, and each desk works its own corner of the genre (see `studio/roster.mjs`).
 
@@ -25,7 +26,7 @@ On a Mac or Linux, run `./start-studio.sh`. For work around the clock, set the c
 
 ## Which floors work
 
-Floors 5 and 6 are on to begin with, all 8 desks on each; the desks take turns when `maxAgents` is lower. Press Tab in the office to turn a floor on or off. A floor that is off starts no new games, but finishes the ones it has started.
+Floors 5, 6 and 7 are on to begin with, all 8 desks on each; the desks take turns when `maxAgents` is lower. Press Tab in the office to turn a floor on or off. A floor that is off starts no new games, but finishes the ones it has started.
 
 ## Test a game
 
@@ -49,7 +50,7 @@ All desks share the skills in `studio/skills`. Lessons and your review notes go 
 
 | Setting | Meaning |
 | --- | --- |
-| `maxAgents` | Desks that work at the same time, up to 48. More desks use up your Claude limit faster. |
+| `maxAgents` | Desks that work at the same time, up to 56. More desks use up your Claude limit faster. |
 | `model` | Claude model for the desks |
 | `dailyBudgetUsd` | Stops for the day at this amount. With an API key and no value here, the cap is 20. |
 | `paths` | Program locations, if they are not found automatically |

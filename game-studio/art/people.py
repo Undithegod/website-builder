@@ -1,4 +1,4 @@
-"""Builds the 48 office workers as compact skinned meshes for the 3D office.
+"""Builds the 56 office workers as compact skinned meshes for the 3D office.
 
 Source data: MakeHuman base mesh, morph targets, skins, hair and clothes.
 Usage: python people.py <makehuman-data/package/public/data> <targets.npz> <out dir>
@@ -11,7 +11,7 @@ from PIL import Image, ImageFilter
 
 DATA, NPZ, OUT = sys.argv[1:4]
 PLAYER = sys.argv[4:] == ['player']
-COUNT = 48
+COUNT = 56
 S = 0.1                       # decimetres -> metres
 TZ = np.load(NPZ)             # numeric arrays only, pickles stay disabled
 TKEYS = {k[:-6] for k in TZ.files if k.endswith('.index')}

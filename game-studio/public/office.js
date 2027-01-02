@@ -315,7 +315,7 @@ function look() {
   if (best.type === 'meeting') { who = `Meeting with ${[...invited].map((i) => S.desks[i].name).join(', ')}`; keys = [['F', 'Talk to everyone'], ['C', 'End the meeting']]; }
   if (best.type === 'game') { const g = S.games.find((x) => x.id === best.id); who = g.title; keys = [['E', 'Check this game']]; }
   if (best.type === 'portal') { const g = studioGame(); who = g ? g.title || 'Untitled' : 'No game to play yet'; keys = g ? [['E', 'Step in and play'], ['L', 'Change game']] : [['L', 'All games']]; }
-  if (best.type === 'lift') { who = 'Lift'; keys = [['1 to 6', 'Choose a floor']]; }
+  if (best.type === 'lift') { who = 'Lift'; keys = [[`1 to ${S.floors.length}`, 'Choose a floor']]; }
   box.hidden = false; if (box.dataset.sig !== who) { box.dataset.sig = who; $('who').textContent = who; $('keys').innerHTML = keys.map(([k, t]) => `<kbd>${k}</kbd>${t}`).join(''); }
 }
 

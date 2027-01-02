@@ -1,4 +1,4 @@
-// The building: 6 floors, one genre each, 8 desks per floor. Every desk makes its own games.
+// The building: 7 floors, one genre each, 8 desks per floor. Every desk makes its own games.
 // `lanes` keeps the desks on a floor apart: each one works a different corner of the genre.
 export const FLOORS = [
   { id: 'puzzle', name: 'Puzzle', color: '#5fd3a2',
@@ -19,6 +19,11 @@ export const FLOORS = [
   { id: 'roguelite', name: 'Action roguelites', color: '#ff6f91',
     brief: 'Action roguelites. Runs of 10 to 20 minutes, a choice of three upgrades every minute, builds that break the game in fun ways, permanent unlocks between runs. Hundreds of enemies on screen without slowdown: use MultiMesh or pooling.',
     lanes: ['Survive the horde', 'Dash and melee', 'Deck of cards', 'Dice builder', 'Tower defence hybrid', 'Bullet dodging', 'Creature collecting', 'Rhythm fighter'] },
+  { id: 'sports', name: 'Sports', color: '#a5e04a',
+    brief: `Arcade sports with real weight: easy to pick up, full matches of 3 to 6 minutes, against bots, plus local two-player. Movement has momentum, hits and shots have impact, and the ball or puck is always easy to follow. Bots pass, defend and keep positions; the player controls one athlete and switches. Give every game a season, cup or career mode with unlocks.
+Look: chunky, stylised low-poly athletes with big heads or helmets, oversized gloves and shoes, strong silhouettes and simple, serious faces. Flat-shaded forms with clean colour blocks; bold numbers, names and stripes on the kit; scuffs and scratches on the playing surface. Bright stadium light with crisp shadows, a dark crowd behind the boards, low broadcast camera with slight depth of field. A TV-style scoreboard at the top (two three-letter teams, score, period, clock) and a slow-motion replay after each goal or big play that can be skipped. Model each athlete as separate body parts on one skeleton and animate runs, hits, shots and celebrations with overlap and follow-through: stiff athletes ruin a sports game.
+Invent every team, player, league, logo and arena. Never use real clubs, leagues, athletes, sponsors, city and colour pairings that point to a real club, or the characters of another game.`,
+    lanes: ['Ice hockey', 'Street basketball', 'Five-a-side football', 'American football', 'Baseball and home runs', 'Tennis and rackets', 'Boxing', 'Skateboarding and tricks'] },
 ];
 
 // Each game passes through these jobs in order, all done by its own desk.
@@ -36,7 +41,8 @@ export const STAGE_ORDER = Object.keys(STAGES);
 const NAMES = ('Marcus Priya Dev Hana Theo Ines Kofi Mei Jonas Amara Ravi Lena ' +
   'Diego Freya Omar Yuki Silas Nadia Ade Chloe Ken Zola Mateo Greta ' +
   'Felix Thandi Arun Sofia Bram Leila Tunde Rosa Hiro Maeve Luca Imani ' +
-  'Pavel Wren Samir Elsa Caleb Noor Emeka Vera Jin Tessa Hugo Abena').split(' ');
+  'Pavel Wren Samir Elsa Caleb Noor Emeka Vera Jin Tessa Hugo Abena ' +
+  'Anton Kira Malik June Stefan Aisha Cole Mina').split(' ');
 export const PER_FLOOR = 8;
 export const DESKS = NAMES.map((name, i) => {
   const floor = Math.floor(i / PER_FLOOR);
